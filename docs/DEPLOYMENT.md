@@ -119,8 +119,8 @@ trailing slash**. For example `ORIGIN=https://notes.example.com`.
 
 When it doesn't match:
 
-- Image uploads fail with `403 Cross-site POST form submissions are forbidden`, because SvelteKit's
-  CSRF check compares the request's origin to `ORIGIN`.
+- Image uploads, deleting, sharing and signing out fail with `403 Cross-site POST form submissions
+  are forbidden` (or `DELETE`), because the CSRF check compares the request's origin to `ORIGIN`.
 - OAuth callback URLs are built from `ORIGIN`, so providers report a redirect URI mismatch.
 - Links in notification emails point to the wrong host.
 

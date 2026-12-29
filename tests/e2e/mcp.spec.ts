@@ -191,4 +191,17 @@ test.describe('MCP Server', () => {
 		});
 		expect(res.status()).toBe(401);
 	});
+
+	test('Scenario: MCP client can end its session', async ({ page, apiKey }) => {
+		// Given an MCP client with an open session
+		const sessionId = await mcpInitialize(page, apiKey);
+
+		// When it ends the session, sending neither an origin nor a content type
+		const res = await page.request.delete('/api/mcp', {
+			headers: { Authorization: `Bearer ${apiKey}`, 'mcp-session-id': sessionId }
+		});
+
+		// Then the server accepts it instead of taking it for a cross-site request
+		expect(res.status()).toBe(200);
+	});
 });

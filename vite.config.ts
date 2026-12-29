@@ -38,7 +38,10 @@ export default defineConfig({
 		withPwa(
 			{
 				adapter: adapter({ out: 'build' }),
-				serviceWorker: { register: false }
+				serviceWorker: { register: false },
+				// Turns off SvelteKit's cross-site request check, which would block API clients.
+				// hooks.server.ts does it instead: see src/lib/server/csrf.ts.
+				csrf: { trustedOrigins: ['*'] }
 			},
 			{
 				scope: '/',

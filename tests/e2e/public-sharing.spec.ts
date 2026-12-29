@@ -1,4 +1,4 @@
-import { test, expect, noteCard } from './helpers/fixtures.js';
+import { test, expect, noteCard, sameOrigin } from './helpers/fixtures.js';
 import type { Page } from '@playwright/test';
 
 /**
@@ -15,7 +15,7 @@ async function createNoteViaApi(page: Page, title: string, content = 'Public sha
  * Create a public share link for a note via API and return the token.
  */
 async function createShareViaApi(page: Page, noteId: string): Promise<string> {
-	const res = await page.request.post(`/api/notes/${noteId}/share`);
+	const res = await page.request.post(`/api/notes/${noteId}/share`, sameOrigin(page));
 	const data = await res.json();
 	return data.token;
 }
@@ -77,7 +77,7 @@ test.describe('Public Note Sharing', () => {
 		await expect(publicPage.getByTestId('shared-note')).toBeVisible();
 
 		// When the owner revokes the share
-		const revokeRes = await page.request.delete(`/api/notes/${note.id}/share`);
+		const revokeRes = await page.request.delete(`/api/notes/${note.id}/share`, sameOrigin(page));
 		expect(revokeRes.status()).toBe(204);
 
 		// Then the public page returns 404
