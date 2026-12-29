@@ -10,6 +10,14 @@ type Db = BetterSQLite3Database<typeof schema>;
 
 const PREFIX = 'crumbs_';
 
+export const API_KEY_SCOPES = ['full', 'mcp'] as const;
+export type ApiKeyScope = (typeof API_KEY_SCOPES)[number];
+
+/** An MCP-only key opens exactly the MCP endpoint: anything else, however spelled, is refused */
+export function apiKeyAllows(scope: ApiKeyScope, pathname: string): boolean {
+	return scope === 'full' || pathname === '/api/mcp';
+}
+
 function hashKey(key: string): string {
 	return createHash('sha256').update(key).digest('hex');
 }
@@ -17,8 +25,9 @@ function hashKey(key: string): string {
 export function generateApiKey(
 	name: string,
 	userId: number,
-	database: Db = db
-): { id: string; key: string; name: string; keyPrefix: string } {
+	database: Db = db,
+	scope: ApiKeyScope = 'full'
+): { id: string; key: string; name: string; keyPrefix: string; scope: ApiKeyScope } {
 	const id = uuidv4();
 	const raw = randomBytes(32).toString('hex');
 	const key = `${PREFIX}${raw}`;
@@ -33,22 +42,25 @@ export function generateApiKey(
 			name,
 			keyHash,
 			keyPrefix,
+			scope,
 			createdAt: new Date()
 		})
 		.run();
 
-	return { id, key, name, keyPrefix };
+	return { id, key, name, keyPrefix, scope };
 }
+
+const INVALID_KEY = { valid: false, userId: null, keyId: null, scope: null } as const;
 
 export function validateApiKey(
 	key: string,
 	database: Db = db
-): { valid: boolean; userId: number | null } {
-	if (!key || !key.startsWith(PREFIX)) return { valid: false, userId: null };
+): { valid: true; userId: number; keyId: string; scope: ApiKeyScope } | typeof INVALID_KEY {
+	if (!key || !key.startsWith(PREFIX)) return INVALID_KEY;
 
 	const keyHash = hashKey(key);
 	const row = database.select().from(apiKeys).where(eq(apiKeys.keyHash, keyHash)).get();
-	if (!row) return { valid: false, userId: null };
+	if (!row) return INVALID_KEY;
 
 	database
 		.update(apiKeys)
@@ -56,7 +68,7 @@ export function validateApiKey(
 		.where(eq(apiKeys.id, row.id))
 		.run();
 
-	return { valid: true, userId: row.userId };
+	return { valid: true, userId: row.userId, keyId: row.id, scope: row.scope };
 }
 
 export function getUserForApiKey(
@@ -83,6 +95,7 @@ export function listApiKeys(userId: number, database: Db = db) {
 			id: apiKeys.id,
 			name: apiKeys.name,
 			keyPrefix: apiKeys.keyPrefix,
+			scope: apiKeys.scope,
 			createdAt: apiKeys.createdAt,
 			lastUsedAt: apiKeys.lastUsedAt
 		})

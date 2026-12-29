@@ -1,7 +1,7 @@
 import type { Handle, RequestEvent } from '@sveltejs/kit';
 import { redirect } from '@sveltejs/kit';
 import { validateSession, isSetupComplete, createSession, deleteSession } from '$lib/server/auth.js';
-import { validateApiKey, getUserForApiKey } from '$lib/server/api-keys.js';
+import { validateApiKey, getUserForApiKey, apiKeyAllows } from '$lib/server/api-keys.js';
 import { getProxyAuthConfig, resolveProxyLogin, type ProxyAuthConfig } from '$lib/server/proxy-auth.js';
 import { recordLoginAttempt } from '$lib/server/rate-limit.js';
 import { db } from '$lib/server/db/index.js';
@@ -29,6 +29,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	// Initialize locals
 	event.locals.user = null;
+	event.locals.apiKey = null;
 
 	// Allow public paths
 	if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) {
@@ -41,8 +42,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 		const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
 
 		if (token) {
-			const { valid, userId } = validateApiKey(token);
-			if (!valid || !userId) {
+			const { valid, userId, keyId, scope } = validateApiKey(token);
+			if (!valid) {
 				return new Response(JSON.stringify({ error: 'Unauthorized' }), {
 					status: 401,
 					headers: { 'Content-Type': 'application/json' }
@@ -57,7 +58,15 @@ export const handle: Handle = async ({ event, resolve }) => {
 				});
 			}
 
+			if (!apiKeyAllows(scope, pathname)) {
+				return new Response(JSON.stringify({ error: 'This API key only works on /api/mcp' }), {
+					status: 403,
+					headers: { 'Content-Type': 'application/json' }
+				});
+			}
+
 			event.locals.user = user;
+			event.locals.apiKey = { id: keyId, scope };
 			return resolve(event);
 		}
 	}

@@ -225,6 +225,7 @@ sqlite.exec(`
 		name TEXT NOT NULL,
 		key_hash TEXT NOT NULL,
 		key_prefix TEXT NOT NULL,
+		scope TEXT NOT NULL DEFAULT 'full',
 		created_at INTEGER NOT NULL,
 		last_used_at INTEGER
 	);
@@ -260,6 +261,12 @@ try {
 }
 try {
 	sqlite.exec(`ALTER TABLE tags ADD COLUMN color TEXT;`);
+} catch {
+	// Column already exists
+}
+try {
+	// Keys created before scopes existed keep the full access they had
+	sqlite.exec(`ALTER TABLE api_keys ADD COLUMN scope TEXT NOT NULL DEFAULT 'full';`);
 } catch {
 	// Column already exists
 }

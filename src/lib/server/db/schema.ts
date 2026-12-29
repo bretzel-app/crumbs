@@ -127,6 +127,8 @@ export const apiKeys = sqliteTable('api_keys', {
 	name: text('name').notNull(),
 	keyHash: text('key_hash').notNull(),
 	keyPrefix: text('key_prefix').notNull(),
+	// 'full' opens the whole API, 'mcp' only the MCP endpoint
+	scope: text('scope', { enum: ['full', 'mcp'] }).notNull().default('full'),
 	createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
 	lastUsedAt: integer('last_used_at', { mode: 'timestamp' })
 });
