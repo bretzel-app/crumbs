@@ -2,79 +2,72 @@ import type { RequestHandler } from './$types.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import { createMcpServer } from '$lib/server/mcp/server.js';
+import {
+	addMcpSession,
+	findMcpSession,
+	removeMcpSession,
+	type McpSessionOwner
+} from '$lib/server/mcp/sessions.js';
 import { getUserId } from '$lib/server/api-utils.js';
 
-const transports = new Map<string, WebStandardStreamableHTTPServerTransport>();
+function getCaller(event: { locals: App.Locals }): McpSessionOwner {
+	return { userId: getUserId(event), apiKeyId: event.locals.apiKey?.id ?? null };
+}
+
+function errorResponse(status: number, code: number, message: string): Response {
+	return new Response(JSON.stringify({ jsonrpc: '2.0', error: { code, message }, id: null }), {
+		status,
+		headers: { 'Content-Type': 'application/json' }
+	});
+}
+
+/** Hand the request to its session, if the caller owns it */
+function continueSession(
+	request: Request,
+	caller: McpSessionOwner,
+	options?: { parsedBody: unknown }
+): Response | Promise<Response> {
+	const sessionId = request.headers.get('mcp-session-id');
+	if (!sessionId) return errorResponse(400, -32000, 'Invalid session');
+
+	// 404 tells the client to start a new session, for instance after a restart. Someone else's
+	// session gets the same answer, so it doesn't reveal that the ID exists.
+	const transport = findMcpSession(sessionId, caller);
+	if (!transport) return errorResponse(404, -32001, 'Session not found');
+
+	return transport.handleRequest(request, options);
+}
 
 export const POST: RequestHandler = async ({ request, ...event }) => {
-	const userId = getUserId(event);
-	const sessionId = request.headers.get('mcp-session-id');
+	const caller = getCaller(event);
 	const body = await request.json();
 
-	// Reuse existing session
-	if (sessionId && transports.has(sessionId)) {
-		const transport = transports.get(sessionId)!;
-		return transport.handleRequest(request, { parsedBody: body });
+	if (request.headers.has('mcp-session-id') || !isInitializeRequest(body)) {
+		return continueSession(request, caller, { parsedBody: body });
 	}
 
-	// New session (initialize request)
-	if (!sessionId && isInitializeRequest(body)) {
-		const transport = new WebStandardStreamableHTTPServerTransport({
-			sessionIdGenerator: () => crypto.randomUUID(),
-			enableJsonResponse: true,
-			onsessioninitialized: (id) => {
-				transports.set(id, transport);
-			}
-		});
-
-		transport.onclose = () => {
-			if (transport.sessionId) {
-				transports.delete(transport.sessionId);
-			}
-		};
-
-		const server = createMcpServer(userId);
-		await server.connect(transport);
-
-		return transport.handleRequest(request, { parsedBody: body });
-	}
-
-	// Invalid request
-	return new Response(
-		JSON.stringify({
-			jsonrpc: '2.0',
-			error: { code: -32000, message: 'Invalid session' },
-			id: null
-		}),
-		{
-			status: 400,
-			headers: { 'Content-Type': 'application/json' }
+	const transport = new WebStandardStreamableHTTPServerTransport({
+		sessionIdGenerator: () => crypto.randomUUID(),
+		enableJsonResponse: true,
+		onsessioninitialized: (id) => {
+			addMcpSession(id, transport, caller);
 		}
-	);
-};
-
-export const GET: RequestHandler = async ({ request }) => {
-	const sessionId = request.headers.get('mcp-session-id');
-
-	if (sessionId && transports.has(sessionId)) {
-		return transports.get(sessionId)!.handleRequest(request);
-	}
-
-	return new Response(JSON.stringify({ error: 'Invalid session' }), {
-		status: 400,
-		headers: { 'Content-Type': 'application/json' }
 	});
-};
 
-export const DELETE: RequestHandler = async ({ request }) => {
-	const sessionId = request.headers.get('mcp-session-id');
+	transport.onclose = () => {
+		if (transport.sessionId) removeMcpSession(transport.sessionId);
+	};
 
-	if (sessionId && transports.has(sessionId)) {
-		return transports.get(sessionId)!.handleRequest(request);
-	}
-
-	return new Response(JSON.stringify({ error: 'Invalid session' }), {
-		status: 400,
-		headers: { 'Content-Type': 'application/json' }
+	const server = createMcpServer(caller.userId, {
+		allowPermanentDelete: event.locals.apiKey?.scope !== 'mcp'
 	});
+	await server.connect(transport);
+
+	return transport.handleRequest(request, { parsedBody: body });
 };
+
+export const GET: RequestHandler = async ({ request, ...event }) =>
+	continueSession(request, getCaller(event));
+
+export const DELETE: RequestHandler = async ({ request, ...event }) =>
+	continueSession(request, getCaller(event));

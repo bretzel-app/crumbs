@@ -1,5 +1,6 @@
 import { db } from './db/index.js';
 import { apiKeys, users } from './db/schema.js';
+import { closeMcpSessions } from './mcp/sessions.js';
 import { eq } from 'drizzle-orm';
 import { randomBytes, createHash } from 'crypto';
 import { v4 as uuidv4 } from 'uuid';
@@ -114,5 +115,6 @@ export function deleteApiKey(id: string, userId: number, database: Db = db): boo
 	if (!existing || existing.userId !== userId) return false;
 
 	const result = database.delete(apiKeys).where(eq(apiKeys.id, id)).run();
+	closeMcpSessions({ apiKeyId: id });
 	return result.changes > 0;
 }
