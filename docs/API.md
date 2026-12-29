@@ -842,6 +842,7 @@ List API keys
     "id": "uuid",
     "name": "name",
     "keyPrefix": "keyPrefix",
+    "scope": "full",
     "createdAt": "2025-01-01T00:00:00.000Z",
     "lastUsedAt": "2025-01-01T00:00:00.000Z"
   }
@@ -858,7 +859,8 @@ Create API key
 
 ```json
 {
-  "name": "name"
+  "name": "name",
+  "scope": "full"
 }
 ```
 
@@ -869,9 +871,12 @@ Create API key
   "id": "id",
   "key": "key",
   "name": "name",
-  "keyPrefix": "keyPrefix"
+  "keyPrefix": "keyPrefix",
+  "scope": "full"
 }
 ```
+
+**Errors:** `400` Missing name or unknown scope
 
 ---
 
@@ -903,7 +908,7 @@ Revoke API key
 
 MCP Streamable HTTP endpoint
 
-Model Context Protocol endpoint. Accepts JSON-RPC 2.0 messages. Authenticate via Bearer token (API key).
+Model Context Protocol endpoint. Accepts JSON-RPC 2.0 messages. Authenticate via Bearer token (API key). An MCP session only answers to the user and key that opened it. `delete_note` is not available to MCP-only keys.
 
 **Request:**
 
@@ -913,6 +918,6 @@ Model Context Protocol endpoint. Accepts JSON-RPC 2.0 messages. Authenticate via
 
 **Response:** `200`
 
-**Errors:** `400` Invalid session, `401` Invalid or missing API key
+**Errors:** `400` No session ID, and the message is not an initialize request, `401` Invalid or missing API key, `404` Unknown session, or one that belongs to another user or key. Start a new one.
 
 ---

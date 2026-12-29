@@ -102,7 +102,7 @@ Key tables:
 - `tags` - Unique tag names per user, with an optional `color` (tag colour, see below)
 - `note_tags` - Many-to-many note ↔ tag
 - `attachments` - Image file metadata (path + thumbnailPath)
-- `api_keys` - MCP API keys (SHA-256 hashed, prefix for display)
+- `api_keys` - API keys (SHA-256 hashed, prefix for display) with a `scope`: `full` or `mcp`
 - `note_collaborators` - Sharing relationships (noteId + userId + addedBy)
 - `note_user_state` - Per-user pin/archive/sortOrder for shared notes
 - `shared_notes` - Public share links (noteId → token, 1:1 with cascade delete)
@@ -143,7 +143,8 @@ Crumbs includes a built-in [Model Context Protocol](https://modelcontextprotocol
 ### Architecture
 - **Endpoint**: `POST /api/mcp` (Streamable HTTP transport)
 - **Auth**: Bearer token via API keys (generated in Settings)
-- **Sessions**: Stateful per MCP spec — session ID in `mcp-session-id` header
+- **Key scope**: a `full` key opens the whole API with its owner's role. An `mcp` key opens `/api/mcp` only (`src/hooks.server.ts` answers 403 elsewhere) and doesn't get `delete_note`
+- **Sessions**: Stateful per MCP spec — session ID in `mcp-session-id` header. A session only answers to the user and credential that opened it, and ends when that key or user is deleted (`src/lib/server/mcp/sessions.ts`). An unknown or foreign session gets a 404, so the client starts a new one
 - **Transport**: `WebStandardStreamableHTTPServerTransport` (works with SvelteKit's Web Standard Request/Response)
 
 ### Shared Logic
@@ -157,6 +158,8 @@ MCP tool handlers ┘
 
 ### Tools (14)
 `list_notes`, `get_note`, `create_note`, `update_note`, `trash_note`, `restore_note`, `archive_note`, `unarchive_note`, `delete_note`, `search_notes`, `list_tags`, `pin_note`, `reorder_notes`, `upload_image`
+
+Each tool carries MCP annotations, which clients use to decide when to ask the user first: read-only (`list_notes`, `get_note`, `search_notes`, `list_tags`), destructive (`update_note`, `trash_note`, `delete_note`), and non-destructive changes (the rest).
 
 ## Dark Mode
 

@@ -169,11 +169,13 @@
 - Built-in MCP endpoint at `POST /api/mcp` (Streamable HTTP transport)
 - 14 tools: list, get, create, update, trash, restore, archive, unarchive, delete, search notes; list tags; pin, reorder notes; upload images
 - API key authentication (Bearer token)
+- Tools labelled read-only or destructive, so clients know when to ask first
 - Compatible with Claude Code, Claude Desktop, and other MCP clients
 - Stateful sessions with automatic cleanup
 
 ### API Key Management
 - Generate API keys from the Settings page
+- Full access, or MCP only: no REST API and no permanent deletion
 - Keys use `crumbs_` prefix for easy identification
 - SHA-256 hashed storage (keys shown once at creation)
 - Track last-used timestamps

@@ -365,7 +365,8 @@ full tool list.
 ### Setup
 
 1. Open **Settings** in the Crumbs UI
-2. Create an API key (give it a name like "Claude Code")
+2. Create an API key (give it a name like "Claude Code"). Choose **MCP only** unless the tool also needs the
+   REST API or permanent deletion
 3. Copy the key (shown only once)
 4. Configure your MCP client:
 
@@ -388,4 +389,6 @@ full tool list.
 - Always use HTTPS in production (via reverse proxy)
 - The `ORIGIN` variable must match your actual domain for CSRF protection
 - API keys are SHA-256 hashed (never stored in plain text)
+- A full-access API key can do everything its owner can, including user management for an admin. Give
+  external tools and gateways an MCP-only key
 - See [AUTH.md](AUTH.md#security-notes) for authentication security details (password hashing, session expiry, PKCE)

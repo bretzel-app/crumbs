@@ -174,9 +174,50 @@ test.describe('Settings — API Key Management', () => {
 		const keyValue = await page.getByTestId('created-key-value').textContent();
 		expect(keyValue).toMatch(/^crumbs_/);
 
-		// And it appears in the keys list
+		// And it appears in the keys list, with full access by default
 		const keyItem = page.getByTestId('api-key-item').filter({ hasText: keyName });
-		await expect(keyItem).toBeVisible();
+		await expect(keyItem.getByTestId('api-key-scope')).toHaveText('Full access');
+	});
+
+	test('Scenario: MCP-only key opens the MCP endpoint and nothing else', async ({
+		authenticatedPage: page
+	}) => {
+		const keyName = `MCP Key ${Date.now()}`;
+
+		// When the user creates a key limited to MCP
+		await gotoHydrated(page, '/settings/mcp');
+		await page.getByTestId('api-key-name-input').fill(keyName);
+		await page.getByRole('radio', { name: 'MCP only' }).check();
+		await page.getByTestId('create-api-key-btn').click();
+		const key = (await page.getByTestId('created-key-value').textContent())!.trim();
+
+		// Then the list says what the key can access
+		const keyItem = page.getByTestId('api-key-item').filter({ hasText: keyName });
+		await expect(keyItem.getByTestId('api-key-scope')).toHaveText('MCP only');
+
+		// And the REST example doesn't offer a key that would be refused
+		await expect(page.getByTestId('rest-example')).not.toContainText(key);
+
+		// And the key is accepted by the MCP endpoint but not by the REST API
+		const headers = {
+			Authorization: `Bearer ${key}`,
+			Accept: 'application/json, text/event-stream'
+		};
+		const mcp = await page.request.post('/api/mcp', {
+			headers,
+			data: {
+				jsonrpc: '2.0',
+				id: 1,
+				method: 'initialize',
+				params: {
+					protocolVersion: '2025-03-26',
+					capabilities: {},
+					clientInfo: { name: 'e2e-test', version: '1.0.0' }
+				}
+			}
+		});
+		expect(mcp.status()).toBe(200);
+		expect((await page.request.get('/api/notes', { headers })).status()).toBe(403);
 	});
 
 	test('Scenario: Revoked API key disappears from the keys list', async ({

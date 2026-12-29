@@ -59,7 +59,7 @@ export const POST: RequestHandler = async ({ request, ...event }) => {
 	};
 
 	const server = createMcpServer(caller.userId, {
-		allowPermanentDelete: event.locals.apiKey?.scope !== 'mcp'
+		allowPermanentDelete: !event.locals.apiKey || event.locals.apiKey.scope === 'full'
 	});
 	await server.connect(transport);
 
