@@ -553,7 +553,7 @@ Search registered users by email or display name. Excludes the current user. Any
 
 List or download attachments
 
-Without `attachmentId`, lists all attachments. With `attachmentId`, returns the file.
+Without `attachmentId`, lists all attachments. With `attachmentId`, returns the file. SVGs are sent as a download (`Content-Disposition`).
 
 **Parameters:**
 
@@ -607,7 +607,7 @@ Upload an image attachment
 }
 ```
 
-**Errors:** `400` Invalid file
+**Errors:** `400` No file, not a supported image, or larger than 10MB
 
 ---
 

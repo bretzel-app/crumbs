@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync } from 'fs';
-import { writeFile, unlink } from 'fs/promises';
+import { readFile, writeFile, unlink } from 'fs/promises';
 import { join } from 'path';
 import { v4 as uuidv4 } from 'uuid';
 import type { Db } from './db/index.js';
@@ -15,6 +15,80 @@ if (!existsSync(ATTACHMENTS_DIR)) {
 	mkdirSync(ATTACHMENTS_DIR, { recursive: true });
 }
 
+export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024; // 10MB
+
+const SVG_TYPE = 'image/svg+xml';
+
+export class UnsupportedImageError extends Error {
+	constructor() {
+		super('Only PNG, JPEG, GIF, WebP, AVIF, HEIC, BMP and SVG images are supported');
+	}
+}
+
+/** Recognises, by their leading bytes, formats a browser can only ever show as a picture. */
+function detectRasterType(bytes: Buffer): string | null {
+	const ascii = (start: number, end: number) => bytes.toString('latin1', start, end);
+
+	if (ascii(0, 8) === '\x89PNG\r\n\x1a\n') return 'image/png';
+	if (ascii(0, 3) === '\xff\xd8\xff') return 'image/jpeg';
+	if (['GIF87a', 'GIF89a'].includes(ascii(0, 6))) return 'image/gif';
+	if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return 'image/webp';
+	if (ascii(0, 2) === 'BM') return 'image/bmp';
+	if (ascii(4, 8) === 'ftyp') {
+		const brand = ascii(8, 12);
+		if (['avif', 'avis'].includes(brand)) return 'image/avif';
+		if (['heic', 'heix'].includes(brand)) return 'image/heic';
+	}
+	return null;
+}
+
+/**
+ * The declared type comes from the client, so it only counts for SVG, which has no signature to
+ * look for. Claiming SVG gains nothing: it is the type served with the most restrictions.
+ */
+function detectImageType(bytes: Buffer, declaredType: string): string | null {
+	const raster = detectRasterType(bytes);
+	if (raster) return raster;
+	const declared = declaredType.split(';')[0].trim().toLowerCase();
+	return bytes.length > 0 && declared === SVG_TYPE ? SVG_TYPE : null;
+}
+
+function contentDisposition(disposition: 'inline' | 'attachment', filename: string): string {
+	const fallback = filename.replace(/[^\x20-\x7e]|["\\%]/g, '_');
+	const encoded = encodeURIComponent(filename).replace(
+		/['()*]/g,
+		(c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`
+	);
+	return `${disposition}; filename="${fallback}"; filename*=UTF-8''${encoded}`;
+}
+
+/**
+ * Attachments share the app's origin, so one that can run script (SVG, or anything unrecognised)
+ * would act as whoever opens its URL. Those are downloaded instead of opened; `<img>` ignores the
+ * disposition, so SVGs still show in notes. The type is worked out again here, not read from the
+ * database, because older versions stored whatever the client declared.
+ */
+export async function attachmentResponse(
+	attachment: typeof attachments.$inferSelect,
+	{ thumbnail, cacheControl }: { thumbnail: boolean; cacheControl: string }
+): Promise<Response> {
+	const path = (thumbnail && attachment.thumbnailPath) || attachment.path;
+	const buffer = await readFile(path);
+	const type = detectImageType(buffer, attachment.mimeType);
+	const disposition = type && type !== SVG_TYPE ? 'inline' : 'attachment';
+
+	return new Response(buffer, {
+		headers: {
+			'Content-Type': type ?? 'application/octet-stream',
+			'X-Content-Type-Options': 'nosniff',
+			'Content-Disposition': contentDisposition(disposition, attachment.filename),
+			'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+			'Cache-Control': cacheControl
+		}
+	});
+}
+
+/** Throws UnsupportedImageError when the file is not an image, whatever type it declares. */
 export async function saveAttachment(
 	db: Db,
 	noteId: string,
@@ -22,20 +96,25 @@ export async function saveAttachment(
 	userId: number,
 	thumbnail?: File | Blob | null
 ): Promise<typeof attachments.$inferSelect> {
+	const buffer = Buffer.from(await file.arrayBuffer());
+	const mimeType = detectImageType(buffer, file.type);
+	if (!mimeType) throw new UnsupportedImageError();
+
 	const id = uuidv4();
 	const ext = file.name.split('.').pop() || 'bin';
 	const filename = `${id}.${ext}`;
 	const filePath = join(ATTACHMENTS_DIR, filename);
 
-	const buffer = Buffer.from(await file.arrayBuffer());
 	await writeFile(filePath, buffer);
 
+	// The client sends an SVG as its own thumbnail. Without a stored one, the full image is served.
 	let thumbnailPath: string | null = null;
-	if (thumbnail) {
-		const thumbFilename = `${id}_thumb.webp`;
-		thumbnailPath = join(ATTACHMENTS_DIR, thumbFilename);
+	if (thumbnail && thumbnail.size <= MAX_ATTACHMENT_BYTES) {
 		const thumbBuffer = Buffer.from(await thumbnail.arrayBuffer());
-		await writeFile(thumbnailPath, thumbBuffer);
+		if (detectRasterType(thumbBuffer)) {
+			thumbnailPath = join(ATTACHMENTS_DIR, `${id}_thumb.webp`);
+			await writeFile(thumbnailPath, thumbBuffer);
+		}
 	}
 
 	const [attachment] = await db
@@ -45,7 +124,7 @@ export async function saveAttachment(
 			userId,
 			noteId,
 			filename: file.name,
-			mimeType: file.type,
+			mimeType,
 			size: file.size,
 			path: filePath,
 			thumbnailPath,

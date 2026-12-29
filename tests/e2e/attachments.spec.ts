@@ -152,6 +152,35 @@ test.describe('Image Attachments', () => {
 		await expect(page.getByTestId('note-editor')).toBeVisible();
 	});
 
+	test('Scenario: A scripted SVG displays in the note but never runs', async ({ authenticatedPage: page }) => {
+		// Given a note with an SVG attachment that contains a script
+		await createAndReopenNote(page, 'Scripted SVG Test');
+		await page.getByTestId('image-toggle').click();
+		await page.getByTestId('file-input').setInputFiles({
+			name: 'diagram.svg',
+			mimeType: 'image/svg+xml',
+			buffer: Buffer.from(
+				'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="60">' +
+					'<rect width="200" height="60"/><script>document.title = "SCRIPT RAN"</script></svg>'
+			)
+		});
+
+		// Then the image is displayed
+		const image = page.getByTestId('attachment-thumbnail').locator('img');
+		await expect
+			.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+			.toBeGreaterThan(0);
+
+		// When the user follows a direct link to the attachment
+		const link = (await image.getAttribute('src'))!;
+		const download = page.waitForEvent('download');
+		await page.evaluate((href) => window.location.assign(href), link);
+
+		// Then the file is downloaded instead of opened
+		expect((await download).suggestedFilename()).toBe('diagram.svg');
+		await expect(page).not.toHaveTitle('SCRIPT RAN');
+	});
+
 	test('Scenario: Image toggle on new note auto-saves and opens upload panel', async ({ authenticatedPage: page }) => {
 		// When the user opens a new note and enables the image panel
 		await page.getByTestId('new-note-btn').click();

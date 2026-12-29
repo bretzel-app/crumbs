@@ -1,7 +1,15 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
-import { saveAttachment, getAttachmentsByNote, getAttachment, deleteAttachment, updateAttachment } from '$lib/server/attachments.js';
-import { readFile } from 'fs/promises';
+import {
+	saveAttachment,
+	getAttachmentsByNote,
+	getAttachment,
+	deleteAttachment,
+	updateAttachment,
+	attachmentResponse,
+	MAX_ATTACHMENT_BYTES,
+	UnsupportedImageError
+} from '$lib/server/attachments.js';
 import { db } from '$lib/server/db/index.js';
 import { getUserId, requireNoteAccess } from '$lib/server/api-utils.js';
 
@@ -15,18 +23,9 @@ export const GET: RequestHandler = async ({ params, url, ...event }) => {
 		const attachment = await getAttachment(db, attachmentId, params.id);
 		if (!attachment) throw error(404, 'Attachment not found');
 
-		const wantThumb = url.searchParams.get('thumb') === '1';
-		const filePath = wantThumb && attachment.thumbnailPath ? attachment.thumbnailPath : attachment.path;
-		const mimeType = wantThumb && attachment.thumbnailPath ? 'image/webp' : attachment.mimeType;
-
-		const buffer = await readFile(filePath);
-		return new Response(buffer, {
-			headers: {
-				'Content-Type': mimeType,
-				'X-Content-Type-Options': 'nosniff',
-				'Content-Disposition': `inline; filename="${attachment.filename}"`,
-				'Cache-Control': 'public, max-age=31536000, immutable'
-			}
+		return attachmentResponse(attachment, {
+			thumbnail: url.searchParams.get('thumb') === '1',
+			cacheControl: 'public, max-age=31536000, immutable'
 		});
 	}
 
@@ -39,24 +38,30 @@ export const POST: RequestHandler = async ({ params, request, ...event }) => {
 	requireNoteAccess(db, params.id, userId);
 
 	const formData = await request.formData();
-	const file = formData.get('file') as File;
+	const file = formData.get('file');
 
-	if (!file) {
+	if (!(file instanceof File)) {
 		throw error(400, 'No file provided');
 	}
 
-	if (!file.type.startsWith('image/')) {
-		throw error(400, 'Only image files are allowed');
-	}
-
-	const maxSize = 10 * 1024 * 1024; // 10MB
-	if (file.size > maxSize) {
+	if (file.size > MAX_ATTACHMENT_BYTES) {
 		throw error(400, 'File too large (max 10MB)');
 	}
 
-	const thumbnail = formData.get('thumbnail') as File | null;
-	const attachment = await saveAttachment(db, params.id, file, userId, thumbnail);
-	return json(attachment, { status: 201 });
+	const thumbnail = formData.get('thumbnail');
+	try {
+		const attachment = await saveAttachment(
+			db,
+			params.id,
+			file,
+			userId,
+			thumbnail instanceof File ? thumbnail : null
+		);
+		return json(attachment, { status: 201 });
+	} catch (err) {
+		if (err instanceof UnsupportedImageError) throw error(400, err.message);
+		throw err;
+	}
 };
 
 export const PATCH: RequestHandler = async ({ params, url, request, ...event }) => {
