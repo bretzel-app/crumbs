@@ -69,6 +69,9 @@ Attachments are served from the app's own origin, so the server never trusts the
 - `src/lib` is imported as `#lib/…`, a subpath import declared in `package.json`
 - `page.state` changes asynchronously after `goto(…, { shallow: true })`. `NoteEditor` closes when its history entry disappears from `page.state`, so it must see the entry there before treating it as pushed
 
+### Cross-site requests
+`src/lib/server/csrf.ts`, called first in `src/hooks.server.ts`, refuses any `POST`/`PUT`/`PATCH`/`DELETE` that another site could send without a CORS preflight (form content types, or none) unless its `Origin` matches `ORIGIN`. It replaces SvelteKit's built-in check, disabled in `vite.config.ts`, for one reason: the built-in one also blocks API clients, which send neither header, such as an MCP client ending its session. Requests with a bearer token are therefore exempt; browsers never attach one on their own.
+
 ### SQLite + Drizzle
 - Zero-config database (single file)
 - WAL mode for concurrent reads

@@ -1,9 +1,11 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { redirect, type RequestEvent } from '@sveltejs/kit';
+import { dev } from '$app/env';
 import { validateSession, isSetupComplete, createSession, deleteSession } from '#lib/server/auth.js';
 import { validateApiKey, getUserForApiKey, apiKeyAllows } from '#lib/server/api-keys.js';
 import { getProxyAuthConfig, resolveProxyLogin, type ProxyAuthConfig } from '#lib/server/proxy-auth.js';
 import { recordLoginAttempt } from '#lib/server/rate-limit.js';
+import { isCrossSiteRequest } from '#lib/server/csrf.js';
 import { db } from '#lib/server/db/index.js';
 
 // Read at startup so a misconfigured proxy auth stops the server instead of failing open later
@@ -26,6 +28,16 @@ const PUBLIC_PATHS = [
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const { pathname } = event.url;
+
+	// Replaces SvelteKit's own check (see csrf.ts), so it must stay ahead of everything else.
+	// Off in development, like the original.
+	if (!dev && isCrossSiteRequest(event.request, event.url.origin)) {
+		const message = `Cross-site ${event.request.method} form submissions are forbidden`;
+		if (event.request.headers.get('accept') === 'application/json') {
+			return Response.json({ message }, { status: 403 });
+		}
+		return new Response(message, { status: 403 });
+	}
 
 	// Initialize locals
 	event.locals.user = null;

@@ -1,4 +1,4 @@
-import { test, expect, TEST_EMAIL } from './helpers/fixtures.js';
+import { test, expect, TEST_EMAIL, sameOrigin } from './helpers/fixtures.js';
 import { randomUUID } from 'crypto';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
@@ -119,7 +119,7 @@ test.describe.serial('Admin — User Deletion', () => {
 		await expect(page.getByTestId(`user-row-${victimId}`)).toBeVisible();
 
 		// Clean up
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: Deleting a user with notes, tags, and attachments succeeds', async ({
@@ -224,7 +224,7 @@ test.describe.serial('Admin — Password Reset', () => {
 		await ctx.close();
 
 		// Clean up
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: An OAuth-only account can be given a password by an admin', async ({
@@ -255,7 +255,7 @@ test.describe.serial('Admin — Password Reset', () => {
 		await ctx.close();
 
 		// Clean up
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: A password reset revokes all existing sessions', async ({
@@ -294,7 +294,7 @@ test.describe.serial('Admin — Password Reset', () => {
 		await fresh.close();
 
 		// Clean up
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: An admin can disable password login on an OAuth-linked user', async ({
@@ -319,7 +319,7 @@ test.describe.serial('Admin — Password Reset', () => {
 		).toBe(401);
 
 		// Clean up
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: An admin cannot reset their own password', async ({
@@ -357,7 +357,7 @@ test.describe.serial('Admin — Password Reset', () => {
 		expect(body.message).toMatch(/at least 8 characters/i);
 
 		// Clean up
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 });
 
@@ -443,8 +443,8 @@ test.describe('Admin — Password Reset UI', () => {
 		expect(patchedIds).toEqual([]);
 
 		// Clean up
-		await page.request.delete(`/api/admin/users/${eligibleId}`);
-		await page.request.delete(`/api/admin/users/${oauthId}`);
+		await page.request.delete(`/api/admin/users/${eligibleId}`, sameOrigin(page));
+		await page.request.delete(`/api/admin/users/${oauthId}`, sameOrigin(page));
 	});
 
 	test('Scenario: An account signs in with the password the admin generated, and its old one stops working', async ({
@@ -493,7 +493,7 @@ test.describe('Admin — Password Reset UI', () => {
 		await ctx.close();
 
 		// Clean up
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: A revealed password is never persisted or logged', async ({
@@ -555,7 +555,7 @@ test.describe('Admin — Password Reset UI', () => {
 		expect(consoleMessages.filter((m) => m.includes(revealed))).toEqual([]);
 
 		// Clean up
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: A revealed password is shown whole on a phone-sized screen', async ({
@@ -581,7 +581,7 @@ test.describe('Admin — Password Reset UI', () => {
 		expect(shown.scrollWidth).toBeLessThanOrEqual(shown.clientWidth);
 
 		// Clean up
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: Copying a revealed password confirms that it was copied', async ({
@@ -601,7 +601,7 @@ test.describe('Admin — Password Reset UI', () => {
 		expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(revealed);
 
 		// Clean up
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: A refused clipboard leaves the password copyable by hand', async ({
@@ -635,7 +635,7 @@ test.describe('Admin — Password Reset UI', () => {
 		expect(await reveal.evaluate((el) => getComputedStyle(el).userSelect)).not.toBe('none');
 
 		// Clean up
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: Dismissing a reveal clears the password and leaves focus on that row', async ({
@@ -659,7 +659,7 @@ test.describe('Admin — Password Reset UI', () => {
 		await expect(btn).toHaveAttribute('aria-disabled', 'false');
 
 		// Clean up
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: Each of the three controls is large enough to hit on a phone', async ({
@@ -686,7 +686,7 @@ test.describe('Admin — Password Reset UI', () => {
 		}
 
 		// Clean up
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: Row actions stay full-size square targets at every phone width', async ({
@@ -749,7 +749,7 @@ test.describe('Admin — Password Reset UI', () => {
 		}
 
 		// Clean up
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: A refused reset reports the server reason and reveals no password', async ({
@@ -792,7 +792,7 @@ test.describe('Admin — Password Reset UI', () => {
 
 		// Clean up
 		await page.unroute(`**/api/admin/users/${victimId}`);
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: A reset whose outcome is unknown keeps the generated password', async ({
@@ -824,7 +824,7 @@ test.describe('Admin — Password Reset UI', () => {
 
 		// Clean up
 		await page.unroute(`**/api/admin/users/${victimId}`);
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: A server-side failure keeps the generated password even when it gives a reason', async ({
@@ -860,7 +860,7 @@ test.describe('Admin — Password Reset UI', () => {
 
 		// Clean up
 		await page.unroute(`**/api/admin/users/${victimId}`);
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: A rejection nobody can read keeps the generated password', async ({
@@ -899,7 +899,7 @@ test.describe('Admin — Password Reset UI', () => {
 
 		// Clean up
 		await page.unroute(`**/api/admin/users/${victimId}`);
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: A reset attempted offline reports that nothing was changed', async ({
@@ -931,7 +931,7 @@ test.describe('Admin — Password Reset UI', () => {
 		await page.evaluate(() => window.dispatchEvent(new Event('online')));
 
 		// Clean up
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 
 	test('Scenario: One row\'s reset never touches another row', async ({
@@ -973,8 +973,8 @@ test.describe('Admin — Password Reset UI', () => {
 
 		// Clean up
 		await page.unroute(`**/api/admin/users/${secondId}`);
-		await page.request.delete(`/api/admin/users/${firstId}`);
-		await page.request.delete(`/api/admin/users/${secondId}`);
+		await page.request.delete(`/api/admin/users/${firstId}`, sameOrigin(page));
+		await page.request.delete(`/api/admin/users/${secondId}`, sameOrigin(page));
 	});
 
 	test('Scenario: Resetting an account that no longer exists drops it from the list', async ({
@@ -984,7 +984,7 @@ test.describe('Admin — Password Reset UI', () => {
 		const victimId = await createVictim(page, 'ui-missing@test.com', 'UI Missing');
 		await openUsersPage(page);
 		await expect(page.getByTestId(`user-row-${victimId}`)).toBeVisible();
-		expect((await page.request.delete(`/api/admin/users/${victimId}`)).status()).toBe(200);
+		expect((await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page))).status()).toBe(200);
 
 		// When the admin resets that account's password
 		await page.getByTestId(`reset-password-btn-${victimId}`).click();
@@ -1021,6 +1021,6 @@ test.describe('Admin — Password Reset UI', () => {
 
 		// Clean up
 		await page.unroute(`**/api/admin/users/${victimId}`);
-		await page.request.delete(`/api/admin/users/${victimId}`);
+		await page.request.delete(`/api/admin/users/${victimId}`, sameOrigin(page));
 	});
 });

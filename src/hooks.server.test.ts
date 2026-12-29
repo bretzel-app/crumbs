@@ -84,3 +84,36 @@ describe('API key access', () => {
 		expect(scopes[mcp]).toBe('mcp');
 	});
 });
+
+describe('cross-site requests', () => {
+	async function sendAnonymously(method: string, headers: Record<string, string>) {
+		const url = new URL('/api/auth/login', 'http://localhost');
+		const response = await handle({
+			event: {
+				url,
+				request: new Request(url, { method, headers }),
+				cookies: { get: () => undefined, set: () => {}, delete: () => {} },
+				locals: {}
+			} as unknown as RequestEvent,
+			resolve: async () => new Response('ok')
+		});
+		return response;
+	}
+
+	it('are refused before reaching any route, public ones included', async () => {
+		const response = await sendAnonymously('POST', { origin: 'https://evil.example' });
+		expect(response.status).toBe(403);
+		expect(await response.text()).toBe('Cross-site POST form submissions are forbidden');
+	});
+
+	it('are refused as JSON to clients that ask for it', async () => {
+		const response = await sendAnonymously('POST', { accept: 'application/json' });
+		expect(response.status).toBe(403);
+		expect((await response.json()).message).toContain('Cross-site');
+	});
+
+	it('do not include an API key ending its MCP session', async () => {
+		const { key } = generateApiKey('Client', userId, undefined, 'mcp');
+		expect((await send('/api/mcp', key, 'DELETE')).status).toBe(200);
+	});
+});

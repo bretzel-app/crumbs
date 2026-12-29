@@ -79,6 +79,8 @@ await createNote(page, 'My Note', 'Hello');
 
 The shared `authenticatedPage` fixture and `noteCard()` locator are examples of this pattern. The `createNote()` helper abstracts the 4-step note creation flow used across most test files.
 
+`page.request` calls without a JSON body (`delete`, or a bare `post`) need `sameOrigin(page)`: browsers send `Origin` on them, Playwright's API client doesn't, and the server refuses them as cross-site otherwise.
+
 ## 8. Apply the resilience test to every comment
 
 Before committing a Gherkin comment, ask: *"Would this comment need to change if we redesigned the UI?"*

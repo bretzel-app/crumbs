@@ -132,4 +132,13 @@ export async function createNote(page: Page, title: string, content?: string) {
 	await expect(noteCard(page, title)).toBeVisible();
 }
 
+/**
+ * Headers for a cookie-authenticated `page.request` call that has no body. Browsers always send
+ * `Origin` on such requests, Playwright's API client doesn't, and the server refuses them without
+ * it as cross-site (see src/lib/server/csrf.ts). Calls with a JSON body don't need this.
+ */
+export function sameOrigin(page: Page): { headers: { origin: string } } {
+	return { headers: { origin: new URL(page.url()).origin } };
+}
+
 export { expect, TEST_EMAIL, TEST_PASSWORD, COLLAB_EMAIL, COLLAB_PASSWORD, COLLAB_NAME };
