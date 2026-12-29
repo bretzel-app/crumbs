@@ -596,6 +596,11 @@ paths:
               properties:
                 name:
                   type: string
+                scope:
+                  type: string
+                  enum: [full, mcp]
+                  default: full
+                  description: "`full` opens the whole API with the owner's role, `mcp` only /api/mcp"
       responses:
         '201':
           description: API key created (key shown only once)
@@ -612,6 +617,12 @@ paths:
                     type: string
                   keyPrefix:
                     type: string
+                  scope:
+                    type: string
+                    enum: [full, mcp]
+                    description: "`full` opens the whole API with the owner's role, `mcp` only /api/mcp"
+        '400':
+          description: Missing name or unknown scope
 
   /api/settings/api-keys/{id}:
     delete:
@@ -625,7 +636,7 @@ paths:
             type: string
       responses:
         '200':
-          description: Key revoked
+          description: Key revoked. MCP sessions opened with it end at once.
           content:
             application/json:
               schema:
@@ -636,7 +647,7 @@ paths:
   /api/mcp:
     post:
       summary: MCP Streamable HTTP endpoint
-      description: Model Context Protocol endpoint. Accepts JSON-RPC 2.0 messages. Authenticate via Bearer token (API key).
+      description: Model Context Protocol endpoint. Accepts JSON-RPC 2.0 messages. Authenticate via Bearer token (API key). An MCP session only answers to the user and key that opened it. `delete_note` is not available to MCP-only keys.
       tags: [MCP]
       security:
         - bearerAuth: []
@@ -651,9 +662,11 @@ paths:
         '200':
           description: JSON-RPC response (may be SSE stream)
         '400':
-          description: Invalid session
+          description: No session ID, and the message is not an initialize request
         '401':
           description: Invalid or missing API key
+        '404':
+          description: Unknown session, or one that belongs to another user or key. Start a new one.
 
 components:
   securitySchemes:
@@ -664,7 +677,7 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      description: API key (crumbs_...)
+      description: API key (crumbs_...). A key with the `mcp` scope only works on /api/mcp and gets a 403 elsewhere.
 
   schemas:
     PublicAttachment:
@@ -859,6 +872,10 @@ components:
         keyPrefix:
           type: string
           description: First 12 characters of the key for display
+        scope:
+          type: string
+          enum: [full, mcp]
+          description: "`full` opens the whole API with the owner's role, `mcp` only /api/mcp"
         createdAt:
           type: string
           format: date-time

@@ -1,18 +1,28 @@
 <script lang="ts">
 	import { Key, Copy, Trash2, Plus, Check } from 'lucide-svelte';
 
+	type Scope = 'full' | 'mcp';
+
 	interface ApiKey {
 		id: string;
 		name: string;
 		keyPrefix: string;
+		scope: Scope;
 		createdAt: string;
 		lastUsedAt: string | null;
 	}
 
+	const SCOPES: { value: Scope; label: string; description: string }[] = [
+		{ value: 'full', label: 'Full access', description: 'MCP and the whole REST API, with your role' },
+		{ value: 'mcp', label: 'MCP only', description: 'The MCP endpoint only, without permanent deletion' }
+	];
+
 	// API Keys state
 	let keys = $state<ApiKey[]>([]);
 	let newKeyName = $state('');
+	let newKeyScope = $state<Scope>('full');
 	let createdKey = $state<string | null>(null);
+	let createdKeyScope = $state<Scope>('full');
 	let keyLoading = $state(false);
 	let keyErrorMsg = $state('');
 	let copiedKey = $state(false);
@@ -22,6 +32,7 @@
 
 	let baseUrl = $derived(typeof window !== 'undefined' ? window.location.origin : 'https://your-crumbs-instance');
 	let activeApiKey = $derived(createdKey ?? 'YOUR_API_KEY');
+	let restApiKey = $derived(createdKeyScope === 'full' ? activeApiKey : 'YOUR_API_KEY');
 
 	let mcpJsonConfig = $derived(`{
   "mcpServers": {
@@ -72,12 +83,13 @@ ${mcpJsonConfig}`);
 			const res = await fetch('/api/settings/api-keys', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ name: newKeyName.trim() })
+				body: JSON.stringify({ name: newKeyName.trim(), scope: newKeyScope })
 			});
 
 			if (res.ok) {
 				const data = await res.json();
 				createdKey = data.key;
+				createdKeyScope = data.scope;
 				newKeyName = '';
 				await loadKeys();
 			} else {
@@ -126,23 +138,47 @@ ${mcpJsonConfig}`);
 	</p>
 
 	<!-- Create Key Form -->
-	<form onsubmit={createKey} class="mb-6 flex flex-col gap-2 sm:flex-row">
-		<input
-			type="text"
-			bind:value={newKeyName}
-			placeholder="Key name (e.g. Claude Code)"
-			class="flex-1 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-base)] px-3 py-2 text-sm text-[var(--text)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--primary)]"
-			data-testid="api-key-name-input"
-		/>
-		<button
-			type="submit"
-			disabled={keyLoading || !newKeyName.trim()}
-			class="flex items-center gap-1 rounded-sm bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-50"
-			data-testid="create-api-key-btn"
-		>
-			<Plus size={14} />
-			Create
-		</button>
+	<form onsubmit={createKey} class="mb-6 space-y-3">
+		<div class="flex flex-col gap-2 sm:flex-row">
+			<input
+				type="text"
+				bind:value={newKeyName}
+				placeholder="Key name (e.g. Claude Code)"
+				class="flex-1 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-base)] px-3 py-2 text-sm text-[var(--text)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--primary)]"
+				data-testid="api-key-name-input"
+			/>
+			<button
+				type="submit"
+				disabled={keyLoading || !newKeyName.trim()}
+				class="flex items-center gap-1 rounded-sm bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-50"
+				data-testid="create-api-key-btn"
+			>
+				<Plus size={14} />
+				Create
+			</button>
+		</div>
+		<fieldset class="grid gap-2 sm:grid-cols-2">
+			<legend class="sr-only">What the key can access</legend>
+			{#each SCOPES as scope (scope.value)}
+				<label
+					class="flex cursor-pointer items-start gap-2 rounded-sm border px-3 py-2 transition-colors duration-150 ease-out hover:border-[var(--primary)] {newKeyScope === scope.value ? 'border-[var(--primary)] bg-[var(--bg-base)]' : 'border-[var(--border-subtle)]'}"
+				>
+					<input
+						type="radio"
+						name="api-key-scope"
+						value={scope.value}
+						bind:group={newKeyScope}
+						aria-label={scope.label}
+						aria-describedby="api-key-scope-{scope.value}"
+						class="mt-0.5 accent-[var(--accent-check)]"
+					/>
+					<span class="min-w-0">
+						<span class="block text-sm font-medium text-[var(--text)]">{scope.label}</span>
+						<span id="api-key-scope-{scope.value}" class="block text-xs text-[var(--text-muted)]">{scope.description}</span>
+					</span>
+				</label>
+			{/each}
+		</fieldset>
 	</form>
 
 	{#if keyErrorMsg}
@@ -184,9 +220,10 @@ ${mcpJsonConfig}`);
 			{#each keys as key (key.id)}
 				<div class="flex flex-col gap-2 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-base)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between" data-testid="api-key-item">
 					<div class="min-w-0 flex-1">
-						<div class="flex items-center gap-2">
+						<div class="flex flex-wrap items-center gap-2">
 							<span class="text-sm font-medium text-[var(--text)]" data-testid="api-key-name">{key.name}</span>
 							<code class="text-xs text-[var(--text-muted)]">{key.keyPrefix}...</code>
+							<span class="whitespace-nowrap rounded-sm border border-[var(--border-subtle)] px-1.5 py-0.5 text-xs text-[var(--text-muted)]" data-testid="api-key-scope">{SCOPES.find((s) => s.value === key.scope)?.label}</span>
 						</div>
 						<div class="mt-1 text-xs text-[var(--text-muted)]">
 							Created {formatDateShort(key.createdAt)}
@@ -233,9 +270,9 @@ ${mcpJsonConfig}`);
 <section class="mb-6 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)]">
 	<h2 class="mb-4 text-lg font-semibold text-[var(--text)]">REST API</h2>
 	<p class="mb-3 text-xs text-[var(--text-muted)]">
-		Use your API key to authenticate requests to any <code class="rounded-sm bg-[var(--bg-base)] px-1 py-0.5">/api/*</code> endpoint:
+		Use a full-access API key to authenticate requests to any <code class="rounded-sm bg-[var(--bg-base)] px-1 py-0.5">/api/*</code> endpoint:
 	</p>
-	<pre class="overflow-x-auto rounded-sm bg-[var(--bg-base)] p-3 text-xs text-[var(--text)]">curl -H "Authorization: Bearer {activeApiKey}" \
+	<pre class="overflow-x-auto rounded-sm bg-[var(--bg-base)] p-3 text-xs text-[var(--text)]" data-testid="rest-example">curl -H "Authorization: Bearer {restApiKey}" \
   {baseUrl}/api/notes</pre>
 </section>
 
