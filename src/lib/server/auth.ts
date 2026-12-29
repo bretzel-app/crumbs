@@ -3,6 +3,7 @@ import { users, sessions } from './db/schema.js';
 import { eq, lt, and } from 'drizzle-orm';
 import * as argon2 from 'argon2';
 import { randomBytes } from 'crypto';
+import { closeMcpSessions } from './mcp/sessions.js';
 import type { User } from '$lib/types/index.js';
 
 const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
@@ -280,6 +281,7 @@ export async function deleteUser(userId: number): Promise<void> {
 		sqlite.prepare('DELETE FROM users WHERE id = ?').run(uid);
 	});
 	tx(userId);
+	closeMcpSessions({ userId });
 }
 
 export async function changePassword(

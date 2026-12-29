@@ -160,7 +160,10 @@ async function fetchPublicImage(imageUrl: string): Promise<PinnedResponse> {
 	throw new Error('Too many redirects');
 }
 
-export function createMcpServer(userId: number): McpServer {
+export function createMcpServer(
+	userId: number,
+	{ allowPermanentDelete }: { allowPermanentDelete: boolean }
+): McpServer {
 	const server = new McpServer({
 		name: 'crumbs',
 		version: '0.7.2'
@@ -325,30 +328,32 @@ export function createMcpServer(userId: number): McpServer {
 		}
 	);
 
-	server.tool(
-		'delete_note',
-		'Permanently delete a note',
-		{ id: z.string().describe('Note ID') },
-		async ({ id }: { id: string }) => {
-			const existing = getNote(db, userId, id);
-			if (!existing) {
+	if (allowPermanentDelete) {
+		server.tool(
+			'delete_note',
+			'Permanently delete a note',
+			{ id: z.string().describe('Note ID') },
+			async ({ id }: { id: string }) => {
+				const existing = getNote(db, userId, id);
+				if (!existing) {
+					return {
+						content: [{ type: 'text' as const, text: 'Note not found' }],
+						isError: true
+					};
+				}
+
+				deleteNote(db, userId, id);
 				return {
-					content: [{ type: 'text' as const, text: 'Note not found' }],
-					isError: true
+					content: [
+						{
+							type: 'text' as const,
+							text: `Note "${existing.title}" permanently deleted`
+						}
+					]
 				};
 			}
-
-			deleteNote(db, userId, id);
-			return {
-				content: [
-					{
-						type: 'text' as const,
-						text: `Note "${existing.title}" permanently deleted`
-					}
-				]
-			};
-		}
-	);
+		);
+	}
 
 	server.tool(
 		'search_notes',
