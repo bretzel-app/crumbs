@@ -383,7 +383,7 @@ paths:
           format: uuid
     get:
       summary: List or download attachments
-      description: Without `attachmentId`, lists all attachments. With `attachmentId`, returns the file.
+      description: Without `attachmentId`, lists all attachments. With `attachmentId`, returns the file. SVGs are sent as a download (`Content-Disposition`).
       tags: [Attachments]
       parameters:
         - name: attachmentId
@@ -419,11 +419,11 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: Image file (max 10MB)
+                  description: PNG, JPEG, GIF, WebP, AVIF, HEIC, BMP or SVG image (max 10MB). Except for SVG, the type is read from the file's content.
                 thumbnail:
                   type: string
                   format: binary
-                  description: Pre-generated thumbnail (WebP, ~200px)
+                  description: Pre-generated thumbnail (WebP, ~200px). Ignored if it is not a raster image.
       responses:
         '201':
           description: Attachment metadata
@@ -432,7 +432,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Attachment'
         '400':
-          description: Invalid file
+          description: No file, not a supported image, or larger than 10MB
     delete:
       summary: Delete an attachment
       tags: [Attachments]

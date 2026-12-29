@@ -57,6 +57,8 @@ Across a user's devices, and between collaborators on a shared note:
 5. **Display**: NoteCard uses `&thumb=1` URL (200px WebP), editor shows full-size
 6. **SW Caching**: `CacheFirst` rule caches attachment URLs — previously-viewed images available offline
 
+Attachments are served from the app's own origin, so the server never trusts the type a client declares. `src/lib/server/attachments.ts` recognises raster images by their leading bytes, on upload and again when serving (older rows may hold an untrusted type). SVG and anything unrecognised is sent with `Content-Disposition: attachment`, and every attachment response carries a `Content-Security-Policy` that blocks scripts. Serve attachments through `attachmentResponse()` only.
+
 ## Tech Stack Rationale
 
 ### SvelteKit

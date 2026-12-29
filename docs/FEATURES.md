@@ -48,7 +48,8 @@
 
 ### Image Attachments
 - Upload images via file picker or drag-and-drop
-- Supports JPEG, PNG, GIF, WebP, SVG
+- Supports JPEG, PNG, GIF, WebP, AVIF, HEIC, BMP, SVG (recognised from the file's content, not its name)
+- SVGs display in notes, but opening one directly downloads it, because an SVG can contain scripts
 - Max file size: 10MB
 - **Client-side optimization**: images resized to fit 1920×1920, compressed to WebP (~80% quality), transparent PNGs preserved
 - **Auto-generated thumbnails**: 200×200 WebP at 60% quality for fast card previews
