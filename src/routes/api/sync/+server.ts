@@ -1,4 +1,3 @@
-import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
 import { processSyncPush, getChangesSince } from '$lib/sync/server.js';
 import { fetchTagsForNotes } from '$lib/server/tags.js';
@@ -11,11 +10,11 @@ export const POST: RequestHandler = async ({ request, ...event }) => {
 	const { changes } = await request.json();
 
 	if (!Array.isArray(changes)) {
-		return json({ error: 'Invalid changes' }, { status: 400 });
+		return Response.json({ error: 'Invalid changes' }, { status: 400 });
 	}
 
 	await processSyncPush(db, changes, userId);
-	return json({ success: true });
+	return Response.json({ success: true });
 };
 
 export const GET: RequestHandler = async ({ url, ...event }) => {
@@ -32,5 +31,5 @@ export const GET: RequestHandler = async ({ url, ...event }) => {
 		attachments: attachmentMap.get(note.id) ?? []
 	}));
 
-	return json(changesWithTags);
+	return Response.json(changesWithTags);
 };

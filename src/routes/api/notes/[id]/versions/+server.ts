@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
 import { db } from '$lib/server/db/index.js';
 import { getUserId, requireNoteAccess } from '$lib/server/api-utils.js';
@@ -9,5 +9,5 @@ export const GET: RequestHandler = async ({ params, ...event }) => {
 	requireNoteAccess(db, params.id, userId);
 
 	const versions = listVersions(db, params.id);
-	return json(versions);
+	return Response.json(versions);
 };

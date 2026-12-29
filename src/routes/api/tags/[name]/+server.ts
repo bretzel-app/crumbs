@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
 import { db } from '$lib/server/db/index.js';
 import { getUserId } from '$lib/server/api-utils.js';
@@ -18,5 +18,5 @@ export const PUT: RequestHandler = async ({ params, request, ...event }) => {
 		throw error(400, 'Invalid color');
 	}
 	setTagColor(db, userId, params.name, color);
-	return json({ name: params.name, color: color === 'default' ? null : color });
+	return Response.json({ name: params.name, color: color === 'default' ? null : color });
 };

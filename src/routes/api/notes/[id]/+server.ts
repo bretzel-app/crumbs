@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
 import { db } from '$lib/server/db/index.js';
 import { getUserId, requireNoteAccess, requireNoteOwnership } from '$lib/server/api-utils.js';
@@ -12,7 +12,7 @@ export const GET: RequestHandler = async ({ params, ...event }) => {
 	const note = getNote(db, userId, params.id);
 	if (!note) throw error(404, 'Note not found');
 
-	return json(note);
+	return Response.json(note);
 };
 
 export const PATCH: RequestHandler = async ({ params, request, ...event }) => {
@@ -21,7 +21,7 @@ export const PATCH: RequestHandler = async ({ params, request, ...event }) => {
 	const updated = updateNote(db, userId, params.id, body);
 	if (!updated) throw error(404, 'Note not found');
 
-	return json(updated);
+	return Response.json(updated);
 };
 
 export const DELETE: RequestHandler = async ({ params, ...event }) => {
@@ -55,5 +55,5 @@ export const DELETE: RequestHandler = async ({ params, ...event }) => {
 		sendNotePermanentlyDeletedEmail(collab.email, collab.displayName, noteTitle).catch(() => {});
 	}
 
-	return json({ success: true });
+	return Response.json({ success: true });
 };

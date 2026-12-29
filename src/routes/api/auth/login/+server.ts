@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
 import { verifyPassword, createSession } from '$lib/server/auth.js';
 import { checkRateLimit, recordLoginAttempt } from '$lib/server/rate-limit.js';
@@ -17,7 +17,7 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress 
 
 	const rateCheck = checkRateLimit(db, ip, email);
 	if (!rateCheck.allowed) {
-		return json(
+		return Response.json(
 			{ error: 'Too many login attempts. Please try again later.', retryAfter: rateCheck.retryAfter },
 			{ status: 429, headers: { 'Retry-After': String(rateCheck.retryAfter) } }
 		);
@@ -61,5 +61,5 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress 
 		maxAge: 30 * 24 * 60 * 60 // 30 days
 	});
 
-	return json({ success: true });
+	return Response.json({ success: true });
 };
