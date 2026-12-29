@@ -32,6 +32,13 @@ const NOTE_COLORS = [
 	'chalk'
 ] as const;
 
+// Clients use these labels to decide when to ask the user before calling a tool. Without them a
+// client has to assume the worst, or may not ask at all.
+const READ = { readOnlyHint: true, openWorldHint: false };
+const CHANGE = { readOnlyHint: false, destructiveHint: false, openWorldHint: false };
+/** Removes or overwrites something the user wrote */
+const DESTRUCTIVE = { readOnlyHint: false, destructiveHint: true, openWorldHint: false };
+
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10MB, matches the manual attachment upload limit
 const MAX_IMAGE_REDIRECTS = 5;
 
@@ -179,6 +186,7 @@ export function createMcpServer(
 				.describe('Filter notes by status'),
 			tag: z.string().optional().describe('Filter by tag name')
 		},
+		READ,
 		async ({ filter = 'all', tag }: { filter?: string; tag?: string }) => {
 			let result = listNotes(db, userId, filter as NoteFilter);
 
@@ -198,6 +206,7 @@ export function createMcpServer(
 		'get_note',
 		'Get a single note by ID with its tags and attachments',
 		{ id: z.string().describe('Note ID') },
+		READ,
 		async ({ id }: { id: string }) => {
 			const note = getNote(db, userId, id);
 			if (!note) {
@@ -222,6 +231,7 @@ export function createMcpServer(
 			color: z.enum(NOTE_COLORS).optional().describe('Note color'),
 			checklistMode: z.boolean().optional().describe('Enable checklist mode')
 		},
+		CHANGE,
 		async ({ title, content, color, checklistMode }: { title?: string; content?: string; color?: string; checklistMode?: boolean }) => {
 			const note = createNote(db, userId, { title, content, color, checklistMode });
 			return {
@@ -241,6 +251,7 @@ export function createMcpServer(
 			pinned: z.boolean().optional().describe('Pin/unpin'),
 			checklistMode: z.boolean().optional().describe('Enable/disable checklist mode')
 		},
+		DESTRUCTIVE,
 		async ({ id, ...updates }: { id: string; title?: string; content?: string; color?: string; pinned?: boolean; checklistMode?: boolean }) => {
 			const result = updateNote(db, userId, id, updates);
 			if (!result) {
@@ -260,6 +271,7 @@ export function createMcpServer(
 		'trash_note',
 		'Move a note to trash',
 		{ id: z.string().describe('Note ID') },
+		DESTRUCTIVE,
 		async ({ id }: { id: string }) => {
 			const result = updateNote(db, userId, id, { trashed: true });
 			if (!result) {
@@ -278,6 +290,7 @@ export function createMcpServer(
 		'restore_note',
 		'Restore a note from trash',
 		{ id: z.string().describe('Note ID') },
+		CHANGE,
 		async ({ id }: { id: string }) => {
 			const result = updateNote(db, userId, id, { trashed: false });
 			if (!result) {
@@ -296,6 +309,7 @@ export function createMcpServer(
 		'archive_note',
 		'Archive a note',
 		{ id: z.string().describe('Note ID') },
+		CHANGE,
 		async ({ id }: { id: string }) => {
 			const result = updateNote(db, userId, id, { archived: true });
 			if (!result) {
@@ -314,6 +328,7 @@ export function createMcpServer(
 		'unarchive_note',
 		'Unarchive a note',
 		{ id: z.string().describe('Note ID') },
+		CHANGE,
 		async ({ id }: { id: string }) => {
 			const result = updateNote(db, userId, id, { archived: false });
 			if (!result) {
@@ -333,6 +348,7 @@ export function createMcpServer(
 			'delete_note',
 			'Permanently delete a note',
 			{ id: z.string().describe('Note ID') },
+			DESTRUCTIVE,
 			async ({ id }: { id: string }) => {
 				const existing = getNote(db, userId, id);
 				if (!existing) {
@@ -359,6 +375,7 @@ export function createMcpServer(
 		'search_notes',
 		'Search notes by title, content, or tag name',
 		{ query: z.string().describe('Search query') },
+		READ,
 		async ({ query }: { query: string }) => {
 			const results = searchNotes(db, userId, query);
 			return {
@@ -367,7 +384,7 @@ export function createMcpServer(
 		}
 	);
 
-	server.tool('list_tags', 'List all tags', {}, async () => {
+	server.tool('list_tags', 'List all tags', {}, READ, async () => {
 		const allTags = listAllTags(db, userId);
 		return {
 			content: [{ type: 'text' as const, text: JSON.stringify(allTags, null, 2) }]
@@ -381,6 +398,7 @@ export function createMcpServer(
 			id: z.string().describe('Note ID'),
 			pinned: z.boolean().describe('Whether to pin (true) or unpin (false)')
 		},
+		CHANGE,
 		async ({ id, pinned }: { id: string; pinned: boolean }) => {
 			const result = updateNote(db, userId, id, { pinned });
 			if (!result) {
@@ -413,6 +431,7 @@ export function createMcpServer(
 				)
 				.describe('Array of note IDs with their new sort orders')
 		},
+		CHANGE,
 		async ({ orders }: { orders: { id: string; sortOrder: number }[] }) => {
 			reorderNotes(db, userId, orders);
 			return {
@@ -428,6 +447,7 @@ export function createMcpServer(
 			noteId: z.string().describe('Note ID to attach the image to'),
 			imageUrl: z.string().url().describe('URL of the image to fetch')
 		},
+		{ ...CHANGE, openWorldHint: true },
 		async ({ noteId, imageUrl }: { noteId: string; imageUrl: string }) => {
 			const existing = getNote(db, userId, noteId);
 			if (!existing) {

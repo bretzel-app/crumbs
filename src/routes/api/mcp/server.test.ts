@@ -91,6 +91,38 @@ describe('permanent deletion over MCP', () => {
 	});
 });
 
+describe('tool labels', () => {
+	const READ = { readOnlyHint: true, openWorldHint: false };
+	const CHANGE = { readOnlyHint: false, destructiveHint: false, openWorldHint: false };
+	const DESTRUCTIVE = { readOnlyHint: false, destructiveHint: true, openWorldHint: false };
+
+	it('tells clients what each tool does, with none left out', async () => {
+		const caller = withKey();
+		const body = await (await call(POST, caller, await open(caller), LIST)).json();
+		const labels = Object.fromEntries(
+			body.result.tools.map((t: { name: string; annotations?: object }) => [t.name, t.annotations])
+		);
+		expect(labels).toEqual({
+			list_notes: READ,
+			get_note: READ,
+			search_notes: READ,
+			list_tags: READ,
+			create_note: CHANGE,
+			restore_note: CHANGE,
+			archive_note: CHANGE,
+			unarchive_note: CHANGE,
+			pin_note: CHANGE,
+			reorder_notes: CHANGE,
+			// Fetches the image from an address on the internet
+			upload_image: { ...CHANGE, openWorldHint: true },
+			// Overwrites the text of a note
+			update_note: DESTRUCTIVE,
+			trash_note: DESTRUCTIVE,
+			delete_note: DESTRUCTIVE
+		});
+	});
+});
+
 describe('MCP session ownership', () => {
 	it('answers the key that opened the session', async () => {
 		const caller = withKey();
