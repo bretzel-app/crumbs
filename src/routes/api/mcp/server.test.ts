@@ -5,10 +5,10 @@ vi.hoisted(() => {
 });
 
 import { POST, GET, DELETE } from './+server.js';
-import { createUser, deleteUser, setupUser } from '$lib/server/auth.js';
-import { generateApiKey, deleteApiKey, type ApiKeyScope } from '$lib/server/api-keys.js';
-import { createNote, getNote } from '$lib/server/notes-service.js';
-import { db } from '$lib/server/db/index.js';
+import { createUser, deleteUser, setupUser } from '#lib/server/auth.js';
+import { generateApiKey, deleteApiKey, type ApiKeyScope } from '#lib/server/api-keys.js';
+import { createNote, getNote } from '#lib/server/notes-service.js';
+import { db } from '#lib/server/db/index.js';
 
 type Handler = typeof POST;
 type Caller = App.Locals;

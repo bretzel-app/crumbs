@@ -2,7 +2,7 @@
 	import NoteCard from './NoteCard.svelte';
 	import { dndzone, type DndEvent } from 'svelte-dnd-action';
 	import { flip } from 'svelte/animate';
-	import type { Note } from '$lib/types/index.js';
+	import type { Note } from '#lib/types/index.js';
 
 	interface Props {
 		notes: Note[];

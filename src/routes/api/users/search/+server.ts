@@ -1,7 +1,7 @@
 import type { RequestHandler } from './$types.js';
-import { getUserId } from '$lib/server/api-utils.js';
-import { db } from '$lib/server/db/index.js';
-import { users } from '$lib/server/db/schema.js';
+import { getUserId } from '#lib/server/api-utils.js';
+import { db } from '#lib/server/db/index.js';
+import { users } from '#lib/server/db/schema.js';
 import { ne } from 'drizzle-orm';
 
 export const GET: RequestHandler = async ({ url, ...event }) => {

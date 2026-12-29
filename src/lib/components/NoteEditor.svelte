@@ -4,7 +4,7 @@
 
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
-	import { pushState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import ColorPicker from './ColorPicker.svelte';
 	import Checklist from './Checklist.svelte';
@@ -13,15 +13,15 @@
 	import ImageUpload from './ImageUpload.svelte';
 	import ShareDialog from './ShareDialog.svelte';
 	import NoteHistory from './NoteHistory.svelte';
-	import { updateNote, createNote, trashNote, archiveNote } from '$lib/stores/notes.js';
-	import { notes } from '$lib/stores/notes.js';
-	import { getNoteColor, resolveNoteColor } from '$lib/utils/colors.js';
-	import { extractTags } from '$lib/utils/tags.js';
-	import { getTagColors } from '$lib/stores/tag-colors.svelte.js';
-	import { getIsDarkMode } from '$lib/utils/theme.svelte.js';
-	import { getPreferences } from '$lib/stores/preferences.svelte.js';
+	import { updateNote, createNote, trashNote, archiveNote } from '#lib/stores/notes.js';
+	import { notes } from '#lib/stores/notes.js';
+	import { getNoteColor, resolveNoteColor } from '#lib/utils/colors.js';
+	import { extractTags } from '#lib/utils/tags.js';
+	import { getTagColors } from '#lib/stores/tag-colors.svelte.js';
+	import { getIsDarkMode } from '#lib/utils/theme.svelte.js';
+	import { getPreferences } from '#lib/stores/preferences.svelte.js';
 	import type { Editor } from '@tiptap/core';
-	import type { Note, NoteColor, Attachment, Collaborator, NoteBacklink } from '$lib/types/index.js';
+	import type { Note, NoteColor, Attachment, Collaborator, NoteBacklink } from '#lib/types/index.js';
 	import Palette from 'lucide-svelte/icons/palette';
 	import SquareCheck from 'lucide-svelte/icons/square-check';
 	import ImageIcon from 'lucide-svelte/icons/image';
@@ -37,8 +37,8 @@
 	import ListX from 'lucide-svelte/icons/list-x';
 	import Archive from 'lucide-svelte/icons/archive';
 	import ArrowLeft from 'lucide-svelte/icons/arrow-left';
-	import { parseChecklist, serializeChecklist } from '$lib/utils/checklist.js';
-	import { tooltip } from '$lib/utils/tooltip.js';
+	import { parseChecklist, serializeChecklist } from '#lib/utils/checklist.js';
+	import { tooltip } from '#lib/utils/tooltip.js';
 
 	interface Props {
 		note: Note | null;
@@ -463,16 +463,21 @@
 	let historyEntryPushed = false;
 
 	onMount(() => {
-		// Reuse an existing entry (e.g. back-navigating to a note restored from the
-		// URL hash) instead of stacking a second one.
+		// Reuse an existing entry (e.g. switching to a linked note, or back-navigating to
+		// a note restored from the URL hash) instead of stacking a second one.
 		if (!page.state.noteEditorOpen) {
-			pushState('', { noteEditorOpen: true });
+			void goto('', { shallow: true, state: { noteEditorOpen: true } });
 		}
-		historyEntryPushed = true;
 	});
 
 	$effect(() => {
-		if (page.state.noteEditorOpen || !historyEntryPushed || closing) return;
+		// goto() applies the state asynchronously, so the entry only counts as pushed once
+		// it shows up here. Assuming it on mount would read as "back was pressed".
+		if (page.state.noteEditorOpen) {
+			historyEntryPushed = true;
+			return;
+		}
+		if (!historyEntryPushed || closing) return;
 		historyEntryPushed = false;
 		saveAndClose();
 	});

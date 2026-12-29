@@ -7,7 +7,7 @@ import { TableHeader } from '@tiptap/extension-table-header';
 import { TableCell } from '@tiptap/extension-table-cell';
 import { Markdown } from 'tiptap-markdown';
 import { Table } from './Table.js';
-import { renderMarkdown } from '$lib/utils/markdown.js';
+import { renderMarkdown } from '#lib/utils/markdown.js';
 
 function createEditor(content: string | object, markdownOptions?: { html?: boolean }) {
 	return new Editor({

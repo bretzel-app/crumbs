@@ -6,8 +6,8 @@
 	import { flushSync, onDestroy, tick } from 'svelte';
 	import { dragHandleZone, dragHandle, type DndEvent } from 'svelte-dnd-action';
 	import { flip } from 'svelte/animate';
-	import { type ChecklistItem, type CaretTarget, generateId, parseChecklist, serializeChecklist, toggleItemWithCascade, indentItem, outdentItem, splitItem, joinWithPrevious, parsePastedLines, pasteLines, linkifyText, unlinkifyHtml } from '$lib/utils/checklist.js';
-	import { caretAtPoint, getSelectionOffsets, selectedLines, setCaretOffset } from '$lib/utils/caret.js';
+	import { type ChecklistItem, type CaretTarget, generateId, parseChecklist, serializeChecklist, toggleItemWithCascade, indentItem, outdentItem, splitItem, joinWithPrevious, parsePastedLines, pasteLines, linkifyText, unlinkifyHtml } from '#lib/utils/checklist.js';
+	import { caretAtPoint, getSelectionOffsets, selectedLines, setCaretOffset } from '#lib/utils/caret.js';
 	import LinkPopover from './LinkPopover.svelte';
 
 	interface Props {

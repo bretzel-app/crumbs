@@ -2,9 +2,9 @@
 	import '../app.css';
 	import { onMount, onDestroy } from 'svelte';
 	import { pwaInfo } from 'virtual:pwa-info';
-	import { browser } from '$app/environment';
-	import { getPreferences } from '$lib/stores/preferences.svelte.js';
-	import { applyTheme } from '$lib/utils/theme.svelte.js';
+	import { browser } from '$app/env';
+	import { getPreferences } from '#lib/stores/preferences.svelte.js';
+	import { applyTheme } from '#lib/utils/theme.svelte.js';
 
 	let { children } = $props();
 	let mediaQuery: MediaQueryList | undefined;
@@ -17,10 +17,10 @@
 			const { registerSW } = await import('virtual:pwa-register');
 			registerSW({
 				immediate: true,
-				onRegistered(r: ServiceWorkerRegistration | undefined) {
+				onRegisteredSW(_swUrl: string, r: ServiceWorkerRegistration | undefined) {
 					console.log('SW Registered:', r);
 				},
-				onRegisterError(error: Error) {
+				onRegisterError(error: unknown) {
 					console.log('SW registration error', error);
 				}
 			});

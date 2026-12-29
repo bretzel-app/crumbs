@@ -2,7 +2,7 @@ import type { Db } from './db/index.js';
 import { noteVersions, notes } from './db/schema.js';
 import { eq, and, desc, lte } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
-import type { NoteVersion, NoteVersionSummary, NoteColor } from '$lib/types/index.js';
+import type { NoteVersion, NoteVersionSummary, NoteColor } from '#lib/types/index.js';
 
 const MAX_VERSIONS_PER_NOTE = 50;
 const CONTENT_PREVIEW_LENGTH = 80;

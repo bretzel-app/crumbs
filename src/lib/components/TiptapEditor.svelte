@@ -15,8 +15,8 @@
 	import { Markdown } from 'tiptap-markdown';
 	import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
 	import { NoteLink } from './tiptap/NoteLink.js';
-	import { editorLowlight } from '$lib/utils/highlight.js';
-	import { getAllNotes } from '$lib/sync/idb.js';
+	import { editorLowlight } from '#lib/utils/highlight.js';
+	import { getAllNotes } from '#lib/sync/idb.js';
 
 	interface Props {
 		content: string;

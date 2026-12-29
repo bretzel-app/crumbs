@@ -1,9 +1,9 @@
 import { redirect, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
-import { validateGoogleCallback } from '$lib/server/oauth/google.js';
-import { validateGithubCallback } from '$lib/server/oauth/github.js';
-import { validateOidcCallback } from '$lib/server/oauth/oidc.js';
-import { findOrLinkOAuthUser, createSession } from '$lib/server/auth.js';
+import { validateGoogleCallback } from '#lib/server/oauth/google.js';
+import { validateGithubCallback } from '#lib/server/oauth/github.js';
+import { validateOidcCallback } from '#lib/server/oauth/oidc.js';
+import { findOrLinkOAuthUser, createSession } from '#lib/server/auth.js';
 
 export const GET: RequestHandler = async ({ params, url, cookies, request, getClientAddress }) => {
 	const { provider } = params;

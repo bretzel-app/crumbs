@@ -9,9 +9,9 @@ import {
 	attachmentResponse,
 	MAX_ATTACHMENT_BYTES,
 	UnsupportedImageError
-} from '$lib/server/attachments.js';
-import { db } from '$lib/server/db/index.js';
-import { getUserId, requireNoteAccess } from '$lib/server/api-utils.js';
+} from '#lib/server/attachments.js';
+import { db } from '#lib/server/db/index.js';
+import { getUserId, requireNoteAccess } from '#lib/server/api-utils.js';
 
 export const GET: RequestHandler = async ({ params, url, ...event }) => {
 	const userId = getUserId(event);

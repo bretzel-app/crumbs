@@ -1,16 +1,16 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
-import { getUserId, requireNoteAccess, requireNoteOwnership } from '$lib/server/api-utils.js';
-import { addCollaborator, removeCollaborator, fetchCollaboratorsForNotes } from '$lib/server/collaborators.js';
-import { db } from '$lib/server/db/index.js';
-import { users, notes, noteCollaborators } from '$lib/server/db/schema.js';
+import { getUserId, requireNoteAccess, requireNoteOwnership } from '#lib/server/api-utils.js';
+import { addCollaborator, removeCollaborator, fetchCollaboratorsForNotes } from '#lib/server/collaborators.js';
+import { db } from '#lib/server/db/index.js';
+import { users, notes, noteCollaborators } from '#lib/server/db/schema.js';
 import { eq, and } from 'drizzle-orm';
 import {
 	isEmailConfigured,
 	sendShareNotification,
 	sendCollaboratorRemovedEmail
-} from '$lib/server/email.js';
-import { getPreferences } from '$lib/server/preferences.js';
+} from '#lib/server/email.js';
+import { getPreferences } from '#lib/server/preferences.js';
 
 export const GET: RequestHandler = async ({ params, ...event }) => {
 	const userId = getUserId(event);

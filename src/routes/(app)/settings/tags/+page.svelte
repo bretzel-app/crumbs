@@ -1,10 +1,10 @@
 <script lang="ts">
-	import ColorPicker from '$lib/components/ColorPicker.svelte';
-	import { allTags } from '$lib/stores/notes.js';
-	import { getTagColors, setTagColor } from '$lib/stores/tag-colors.svelte.js';
-	import { NOTE_COLORS, getNoteChip } from '$lib/utils/colors.js';
-	import { getIsDarkMode } from '$lib/utils/theme.svelte.js';
-	import type { NoteColor } from '$lib/types/index.js';
+	import ColorPicker from '#lib/components/ColorPicker.svelte';
+	import { allTags } from '#lib/stores/notes.js';
+	import { getTagColors, setTagColor } from '#lib/stores/tag-colors.svelte.js';
+	import { NOTE_COLORS, getNoteChip } from '#lib/utils/colors.js';
+	import { getIsDarkMode } from '#lib/utils/theme.svelte.js';
+	import type { NoteColor } from '#lib/types/index.js';
 
 	const tagColors = $derived(getTagColors());
 	let openTag = $state<string | null>(null);

@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
-import { getUserId } from '$lib/server/api-utils.js';
-import { verifyPassword, deleteUser, deleteSession, getUser } from '$lib/server/auth.js';
-import { isEmailConfigured, sendAccountDeletedEmail } from '$lib/server/email.js';
-import { requiresPasswordForAccountDeletion } from '$lib/utils/auth-methods.js';
+import { getUserId } from '#lib/server/api-utils.js';
+import { verifyPassword, deleteUser, deleteSession, getUser } from '#lib/server/auth.js';
+import { isEmailConfigured, sendAccountDeletedEmail } from '#lib/server/email.js';
+import { requiresPasswordForAccountDeletion } from '#lib/utils/auth-methods.js';
 
 export const DELETE: RequestHandler = async ({ request, cookies, ...event }) => {
 	const userId = getUserId(event);

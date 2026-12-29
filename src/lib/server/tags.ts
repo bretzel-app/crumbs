@@ -1,7 +1,7 @@
 import type { Db } from './db/index.js';
 import { noteTags, tags } from './db/schema.js';
 import { eq, and, inArray, isNotNull } from 'drizzle-orm';
-import type { NoteColor } from '$lib/types/index.js';
+import type { NoteColor } from '#lib/types/index.js';
 
 /**
  * Batch fetch tags for multiple notes in a single query.

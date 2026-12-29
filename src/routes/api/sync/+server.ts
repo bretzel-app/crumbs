@@ -1,9 +1,9 @@
 import type { RequestHandler } from './$types.js';
-import { processSyncPush, getChangesSince } from '$lib/sync/server.js';
-import { fetchTagsForNotes } from '$lib/server/tags.js';
-import { fetchAttachmentsForNotes } from '$lib/server/attachments.js';
-import { getUserId } from '$lib/server/api-utils.js';
-import { db } from '$lib/server/db/index.js';
+import { processSyncPush, getChangesSince } from '#lib/sync/server.js';
+import { fetchTagsForNotes } from '#lib/server/tags.js';
+import { fetchAttachmentsForNotes } from '#lib/server/attachments.js';
+import { getUserId } from '#lib/server/api-utils.js';
+import { db } from '#lib/server/db/index.js';
 
 export const POST: RequestHandler = async ({ request, ...event }) => {
 	const userId = getUserId(event);

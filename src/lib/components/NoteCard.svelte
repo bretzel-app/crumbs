@@ -1,20 +1,20 @@
 <script lang="ts">
-	import { getNoteColor, resolveNoteColor } from '$lib/utils/colors.js';
-	import { getTagColors } from '$lib/stores/tag-colors.svelte.js';
-	import { getIsDarkMode } from '$lib/utils/theme.svelte.js';
-	import { renderMarkdown } from '$lib/utils/markdown.js';
-	import { togglePin, trashNote, archiveNote, unarchiveNote, restoreNote, deleteNote, leaveNote, currentFilter } from '$lib/stores/notes.js';
+	import { getNoteColor, resolveNoteColor } from '#lib/utils/colors.js';
+	import { getTagColors } from '#lib/stores/tag-colors.svelte.js';
+	import { getIsDarkMode } from '#lib/utils/theme.svelte.js';
+	import { renderMarkdown } from '#lib/utils/markdown.js';
+	import { togglePin, trashNote, archiveNote, unarchiveNote, restoreNote, deleteNote, leaveNote, currentFilter } from '#lib/stores/notes.js';
 	import ImageLightbox from './ImageLightbox.svelte';
 	import SharingIndicator from './SharingIndicator.svelte';
-	import type { Note } from '$lib/types/index.js';
+	import type { Note } from '#lib/types/index.js';
 	import Undo2 from 'lucide-svelte/icons/undo-2';
 	import Trash2 from 'lucide-svelte/icons/trash-2';
 	import Bookmark from 'lucide-svelte/icons/bookmark';
 	import Archive from 'lucide-svelte/icons/archive';
 	import ArchiveRestore from 'lucide-svelte/icons/archive-restore';
 	import UserMinus from 'lucide-svelte/icons/user-minus';
-	import { tooltip } from '$lib/utils/tooltip.js';
-	import { linkifyText } from '$lib/utils/checklist.js';
+	import { tooltip } from '#lib/utils/tooltip.js';
+	import { linkifyText } from '#lib/utils/checklist.js';
 
 	interface ChecklistItem {
 		text: string;

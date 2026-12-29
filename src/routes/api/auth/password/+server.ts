@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
-import { getUserId } from '$lib/server/api-utils.js';
-import { changePassword } from '$lib/server/auth.js';
+import { getUserId } from '#lib/server/api-utils.js';
+import { changePassword } from '#lib/server/auth.js';
 
 export const PUT: RequestHandler = async ({ request, ...event }) => {
 	const userId = getUserId(event);

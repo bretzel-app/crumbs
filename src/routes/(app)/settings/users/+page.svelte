@@ -1,9 +1,9 @@
 <script lang="ts">
-	import type { User } from '$lib/types/index.js';
-	import PasswordStrengthMeter from '$lib/components/PasswordStrengthMeter.svelte';
-	import { canResetPassword, passwordResetBlockedReason, canDisablePasswordLogin } from '$lib/utils/auth-methods.js';
-	import { generatePassword } from '$lib/utils/password.js';
-	import { tooltip } from '$lib/utils/tooltip.js';
+	import type { User } from '#lib/types/index.js';
+	import PasswordStrengthMeter from '#lib/components/PasswordStrengthMeter.svelte';
+	import { canResetPassword, passwordResetBlockedReason, canDisablePasswordLogin } from '#lib/utils/auth-methods.js';
+	import { generatePassword } from '#lib/utils/password.js';
+	import { tooltip } from '#lib/utils/tooltip.js';
 	import ShieldCheck from 'lucide-svelte/icons/shield-check';
 	import ShieldOff from 'lucide-svelte/icons/shield-off';
 	import KeyRound from 'lucide-svelte/icons/key-round';

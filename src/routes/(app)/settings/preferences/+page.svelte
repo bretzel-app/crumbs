@@ -1,7 +1,7 @@
 <script lang="ts">
-	import ColorPicker from '$lib/components/ColorPicker.svelte';
-	import { getPreferences, updatePreference } from '$lib/stores/preferences.svelte.js';
-	import type { NoteColor } from '$lib/types/index.js';
+	import ColorPicker from '#lib/components/ColorPicker.svelte';
+	import { getPreferences, updatePreference } from '#lib/stores/preferences.svelte.js';
+	import type { NoteColor } from '#lib/types/index.js';
 
 	const prefs = $derived(getPreferences());
 </script>

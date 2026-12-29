@@ -1,8 +1,8 @@
-import { browser } from '$app/environment';
-import type { Note } from '$lib/types/index.js';
+import { browser } from '$app/env';
+import type { Note } from '#lib/types/index.js';
 import { putNote, getAllNotes, addToSyncQueue, getSyncQueue, clearSyncQueue, deleteNoteFromIdb, getMeta, setMeta, getPendingAttachments, removePendingAttachment } from './idb.js';
 import { mergeNotes } from './crdt.js';
-import { loadNotes, currentFilter } from '$lib/stores/notes.js';
+import { loadNotes, currentFilter } from '#lib/stores/notes.js';
 import { get } from 'svelte/store';
 
 export type SyncStatus = 'synced' | 'syncing' | 'offline' | 'error';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import PasswordStrengthMeter from '$lib/components/PasswordStrengthMeter.svelte';
+	import PasswordStrengthMeter from '#lib/components/PasswordStrengthMeter.svelte';
 
 	type SessionInfo = {
 		id: string;

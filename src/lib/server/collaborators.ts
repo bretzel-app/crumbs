@@ -1,7 +1,7 @@
 import type { Db } from './db/index.js';
 import { noteCollaborators, noteUserState, users } from './db/schema.js';
 import { eq, and, inArray } from 'drizzle-orm';
-import type { Collaborator } from '$lib/types/index.js';
+import type { Collaborator } from '#lib/types/index.js';
 
 /**
  * Batch fetch collaborators for multiple notes.

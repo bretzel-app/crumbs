@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
-import { db } from '$lib/server/db/index.js';
-import { getUserId, requireNoteAccess } from '$lib/server/api-utils.js';
-import { getVersion, snapshotCurrentNote } from '$lib/server/versions-service.js';
-import { updateNote } from '$lib/server/notes-service.js';
+import { db } from '#lib/server/db/index.js';
+import { getUserId, requireNoteAccess } from '#lib/server/api-utils.js';
+import { getVersion, snapshotCurrentNote } from '#lib/server/versions-service.js';
+import { updateNote } from '#lib/server/notes-service.js';
 
 export const POST: RequestHandler = async ({ params, ...event }) => {
 	const userId = getUserId(event);

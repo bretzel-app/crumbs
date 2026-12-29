@@ -1,9 +1,9 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
-import { getSharedNote } from '$lib/server/shares-service.js';
-import { getAttachment, attachmentResponse } from '$lib/server/attachments.js';
-import { checkIpRateLimit } from '$lib/server/ip-rate-limit.js';
-import { db } from '$lib/server/db/index.js';
+import { getSharedNote } from '#lib/server/shares-service.js';
+import { getAttachment, attachmentResponse } from '#lib/server/attachments.js';
+import { checkIpRateLimit } from '#lib/server/ip-rate-limit.js';
+import { db } from '#lib/server/db/index.js';
 
 export const GET: RequestHandler = async ({ params, url, getClientAddress }) => {
 	const ip = getClientAddress();

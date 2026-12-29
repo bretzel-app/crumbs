@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
-import { getUserId } from '$lib/server/api-utils.js';
-import { listUserSessions, revokeSession, revokeAllSessions } from '$lib/server/auth.js';
+import { getUserId } from '#lib/server/api-utils.js';
+import { listUserSessions, revokeSession, revokeAllSessions } from '#lib/server/auth.js';
 
 export const GET: RequestHandler = async (event) => {
 	const userId = getUserId(event);

@@ -1,7 +1,7 @@
-import { browser } from '$app/environment';
-import { isNoteColor } from '$lib/utils/colors.js';
-import { showToast } from '$lib/stores/toast.js';
-import type { NoteColor } from '$lib/types/index.js';
+import { browser } from '$app/env';
+import { isNoteColor } from '#lib/utils/colors.js';
+import { showToast } from '#lib/stores/toast.js';
+import type { NoteColor } from '#lib/types/index.js';
 
 const STORAGE_KEY = 'crumbs-tag-colors';
 

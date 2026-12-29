@@ -1,7 +1,7 @@
 import type { RequestHandler } from './$types.js';
-import { db } from '$lib/server/db/index.js';
-import { reorderNotes } from '$lib/server/notes-service.js';
-import { getUserId } from '$lib/server/api-utils.js';
+import { db } from '#lib/server/db/index.js';
+import { reorderNotes } from '#lib/server/notes-service.js';
+import { getUserId } from '#lib/server/api-utils.js';
 
 export const POST: RequestHandler = async ({ request, ...event }) => {
 	const userId = getUserId(event);

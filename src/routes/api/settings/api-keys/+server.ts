@@ -4,8 +4,8 @@ import {
 	generateApiKey,
 	API_KEY_SCOPES,
 	type ApiKeyScope
-} from '$lib/server/api-keys.js';
-import { getUserId } from '$lib/server/api-utils.js';
+} from '#lib/server/api-keys.js';
+import { getUserId } from '#lib/server/api-utils.js';
 
 export const GET: RequestHandler = async (event) => {
 	const userId = getUserId(event);

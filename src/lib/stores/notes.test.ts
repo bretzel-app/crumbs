@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { mergeNotesByVersion, reconcileSearchResults } from './notes.js';
-import type { Note } from '$lib/types/index.js';
+import type { Note } from '#lib/types/index.js';
 
 function makeNote(overrides: Partial<Note> = {}): Note {
 	return {

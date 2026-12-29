@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Editor } from '@tiptap/core';
-	import { CODE_LANGUAGES } from '$lib/utils/highlight.js';
+	import { CODE_LANGUAGES } from '#lib/utils/highlight.js';
 	import {
 		Undo2,
 		Redo2,

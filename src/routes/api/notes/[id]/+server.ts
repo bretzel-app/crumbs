@@ -1,11 +1,11 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
-import { db } from '$lib/server/db/index.js';
-import { getUserId, requireNoteAccess, requireNoteOwnership } from '$lib/server/api-utils.js';
-import { getNote, updateNote, deleteNote } from '$lib/server/notes-service.js';
-import { fetchCollaboratorsForNotes } from '$lib/server/collaborators.js';
-import { isEmailConfigured, sendNotePermanentlyDeletedEmail } from '$lib/server/email.js';
-import { getPreferences } from '$lib/server/preferences.js';
+import { db } from '#lib/server/db/index.js';
+import { getUserId, requireNoteAccess, requireNoteOwnership } from '#lib/server/api-utils.js';
+import { getNote, updateNote, deleteNote } from '#lib/server/notes-service.js';
+import { fetchCollaboratorsForNotes } from '#lib/server/collaborators.js';
+import { isEmailConfigured, sendNotePermanentlyDeletedEmail } from '#lib/server/email.js';
+import { getPreferences } from '#lib/server/preferences.js';
 
 export const GET: RequestHandler = async ({ params, ...event }) => {
 	const userId = getUserId(event);

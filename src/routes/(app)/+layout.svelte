@@ -1,12 +1,12 @@
 <script lang="ts">
-	import Header from '$lib/components/Layout/Header.svelte';
-	import Sidebar from '$lib/components/Layout/Sidebar.svelte';
-	import Toast from '$lib/components/Layout/Toast.svelte';
-	import { loadNotes } from '$lib/stores/notes.js';
-	import { startSync, stopSync } from '$lib/sync/client.js';
-	import { initDb } from '$lib/sync/idb.js';
-	import { initPreferences, getPreferences } from '$lib/stores/preferences.svelte.js';
-	import { initTagColors } from '$lib/stores/tag-colors.svelte.js';
+	import Header from '#lib/components/Layout/Header.svelte';
+	import Sidebar from '#lib/components/Layout/Sidebar.svelte';
+	import Toast from '#lib/components/Layout/Toast.svelte';
+	import { loadNotes } from '#lib/stores/notes.js';
+	import { startSync, stopSync } from '#lib/sync/client.js';
+	import { initDb } from '#lib/sync/idb.js';
+	import { initPreferences, getPreferences } from '#lib/stores/preferences.svelte.js';
+	import { initTagColors } from '#lib/stores/tag-colors.svelte.js';
 	import { onMount, onDestroy } from 'svelte';
 
 	let { data, children } = $props();

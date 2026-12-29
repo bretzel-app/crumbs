@@ -1,10 +1,10 @@
-import type { Handle, RequestEvent } from '@sveltejs/kit';
-import { redirect } from '@sveltejs/kit';
-import { validateSession, isSetupComplete, createSession, deleteSession } from '$lib/server/auth.js';
-import { validateApiKey, getUserForApiKey, apiKeyAllows } from '$lib/server/api-keys.js';
-import { getProxyAuthConfig, resolveProxyLogin, type ProxyAuthConfig } from '$lib/server/proxy-auth.js';
-import { recordLoginAttempt } from '$lib/server/rate-limit.js';
-import { db } from '$lib/server/db/index.js';
+import type { Handle } from '@sveltejs/kit/hooks';
+import { redirect, type RequestEvent } from '@sveltejs/kit';
+import { validateSession, isSetupComplete, createSession, deleteSession } from '#lib/server/auth.js';
+import { validateApiKey, getUserForApiKey, apiKeyAllows } from '#lib/server/api-keys.js';
+import { getProxyAuthConfig, resolveProxyLogin, type ProxyAuthConfig } from '#lib/server/proxy-auth.js';
+import { recordLoginAttempt } from '#lib/server/rate-limit.js';
+import { db } from '#lib/server/db/index.js';
 
 // Read at startup so a misconfigured proxy auth stops the server instead of failing open later
 const proxyAuth = getProxyAuthConfig();

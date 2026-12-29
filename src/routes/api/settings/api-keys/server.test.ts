@@ -5,8 +5,8 @@ vi.hoisted(() => {
 });
 
 import { POST } from './+server.js';
-import { setupUser } from '$lib/server/auth.js';
-import { validateApiKey } from '$lib/server/api-keys.js';
+import { setupUser } from '#lib/server/auth.js';
+import { validateApiKey } from '#lib/server/api-keys.js';
 
 let user: NonNullable<App.Locals['user']>;
 beforeAll(async () => {

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { searchQuery, searchResults } from '$lib/stores/notes.js';
-	import type { Note } from '$lib/types/index.js';
+	import { searchQuery, searchResults } from '#lib/stores/notes.js';
+	import type { Note } from '#lib/types/index.js';
 	import Search from 'lucide-svelte/icons/search';
 	import X from 'lucide-svelte/icons/x';
 	import ArrowLeft from 'lucide-svelte/icons/arrow-left';

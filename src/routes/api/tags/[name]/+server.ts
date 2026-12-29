@@ -1,10 +1,10 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
-import { db } from '$lib/server/db/index.js';
-import { getUserId } from '$lib/server/api-utils.js';
-import { setTagColor } from '$lib/server/tags.js';
-import { isNoteColor } from '$lib/utils/colors.js';
-import { isTagName } from '$lib/utils/tags.js';
+import { db } from '#lib/server/db/index.js';
+import { getUserId } from '#lib/server/api-utils.js';
+import { setTagColor } from '#lib/server/tags.js';
+import { isNoteColor } from '#lib/utils/colors.js';
+import { isTagName } from '#lib/utils/tags.js';
 
 /** Set a tag's colour, or clear it with `null`. */
 export const PUT: RequestHandler = async ({ params, request, ...event }) => {

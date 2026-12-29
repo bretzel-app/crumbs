@@ -1,5 +1,5 @@
 import { openDB, deleteDB, type IDBPDatabase } from 'idb';
-import type { Note } from '$lib/types/index.js';
+import type { Note } from '#lib/types/index.js';
 
 const DB_PREFIX = 'crumbs';
 const DB_VERSION = 2;

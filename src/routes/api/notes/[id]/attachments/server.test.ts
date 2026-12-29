@@ -12,11 +12,11 @@ const dataDir = vi.hoisted(() => {
 
 import { GET, POST } from './+server.js';
 import { GET as GET_SHARED } from '../../../shared/[token]/attachment/[attachmentId]/+server.js';
-import { setupUser } from '$lib/server/auth.js';
-import { createNote } from '$lib/server/notes-service.js';
-import { createShare } from '$lib/server/shares-service.js';
-import { db } from '$lib/server/db/index.js';
-import { attachments } from '$lib/server/db/schema.js';
+import { setupUser } from '#lib/server/auth.js';
+import { createNote } from '#lib/server/notes-service.js';
+import { createShare } from '#lib/server/shares-service.js';
+import { db } from '#lib/server/db/index.js';
+import { attachments } from '#lib/server/db/schema.js';
 
 const SCRIPTED_SVG = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
 const PNG = Buffer.concat([Buffer.from('\x89PNG\r\n\x1a\n', 'latin1'), Buffer.alloc(16)]);
