@@ -13,6 +13,8 @@ declare global {
 				displayName: string;
 				role: 'admin' | 'user';
 			} | null;
+			/** The API key that authenticated this request; null for browser sessions */
+			apiKey: { id: string; scope: 'full' | 'mcp' } | null;
 		}
 		// interface PageData {}
 		interface PageState {

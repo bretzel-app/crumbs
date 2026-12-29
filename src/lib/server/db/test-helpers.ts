@@ -133,6 +133,7 @@ export function createTestDb(options?: { seedUser?: boolean }) {
 			name TEXT NOT NULL,
 			key_hash TEXT NOT NULL,
 			key_prefix TEXT NOT NULL,
+			scope TEXT NOT NULL DEFAULT 'full',
 			created_at INTEGER NOT NULL,
 			last_used_at INTEGER
 		);

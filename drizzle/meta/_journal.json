@@ -50,6 +50,13 @@
       "when": 1792686323683,
       "tag": "0006_simple_kitty_pryde",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798548514009,
+      "tag": "0007_api_key_scope",
+      "breakpoints": true
     }
   ]
 }
