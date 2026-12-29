@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
 import { setupUser, createSession, isSetupComplete } from '$lib/server/auth.js';
 
@@ -33,5 +33,5 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress 
 		maxAge: 30 * 24 * 60 * 60
 	});
 
-	return json({ success: true }, { status: 201 });
+	return Response.json({ success: true }, { status: 201 });
 };

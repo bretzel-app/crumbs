@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
 import { getUserId } from '$lib/server/api-utils.js';
 import { updateUserProfile, getUser } from '$lib/server/auth.js';
@@ -22,5 +22,5 @@ export const PUT: RequestHandler = async ({ request, ...event }) => {
 		sendEmailChangedEmail(existingUser.email, existingUser.displayName, email).catch(() => {});
 	}
 
-	return json({ success: true });
+	return Response.json({ success: true });
 };

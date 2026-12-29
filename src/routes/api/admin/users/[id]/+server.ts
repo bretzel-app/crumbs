@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
 import { requireAdmin } from '$lib/server/api-utils.js';
 import { getUser, deleteUser, updateUserRole, resetPassword, revokeAllSessions, disablePasswordLogin } from '$lib/server/auth.js';
@@ -69,7 +69,7 @@ export const PATCH: RequestHandler = async ({ params, request, ...event }) => {
 	}
 
 	const updated = getUser(userId);
-	return json(updated);
+	return Response.json(updated);
 };
 
 export const DELETE: RequestHandler = async ({ params, ...event }) => {
@@ -84,5 +84,5 @@ export const DELETE: RequestHandler = async ({ params, ...event }) => {
 	if (!user) throw error(404, 'User not found');
 
 	await deleteUser(userId);
-	return json({ success: true });
+	return Response.json({ success: true });
 };

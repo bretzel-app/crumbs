@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
 import { getUserId } from '$lib/server/api-utils.js';
 import { listUserSessions, revokeSession, revokeAllSessions } from '$lib/server/auth.js';
@@ -7,7 +7,7 @@ export const GET: RequestHandler = async (event) => {
 	const userId = getUserId(event);
 	const currentToken = event.cookies.get('session') || '';
 	const sessions = listUserSessions(userId, currentToken);
-	return json(sessions);
+	return Response.json(sessions);
 };
 
 export const DELETE: RequestHandler = async (event) => {
@@ -17,7 +17,7 @@ export const DELETE: RequestHandler = async (event) => {
 	if (all) {
 		const currentToken = event.cookies.get('session') || '';
 		revokeAllSessions(userId, currentToken);
-		return json({ success: true });
+		return Response.json({ success: true });
 	}
 
 	if (!sessionId) {
@@ -29,5 +29,5 @@ export const DELETE: RequestHandler = async (event) => {
 		throw error(404, 'Session not found');
 	}
 
-	return json({ success: true });
+	return Response.json({ success: true });
 };

@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
 import { getUserId, requireNoteAccess, requireNoteOwnership } from '$lib/server/api-utils.js';
 import { addCollaborator, removeCollaborator, fetchCollaboratorsForNotes } from '$lib/server/collaborators.js';
@@ -17,7 +17,7 @@ export const GET: RequestHandler = async ({ params, ...event }) => {
 	requireNoteAccess(db, params.id, userId);
 
 	const collaborators = fetchCollaboratorsForNotes(db, [params.id]);
-	return json(collaborators.get(params.id) ?? []);
+	return Response.json(collaborators.get(params.id) ?? []);
 };
 
 export const POST: RequestHandler = async ({ params, request, ...event }) => {
@@ -88,7 +88,7 @@ export const POST: RequestHandler = async ({ params, request, ...event }) => {
 	}
 
 	const collaborators = fetchCollaboratorsForNotes(db, [params.id]);
-	return json(collaborators.get(params.id) ?? [], { status: 201 });
+	return Response.json(collaborators.get(params.id) ?? [], { status: 201 });
 };
 
 export const DELETE: RequestHandler = async ({ params, url, ...event }) => {
@@ -151,5 +151,5 @@ export const DELETE: RequestHandler = async ({ params, url, ...event }) => {
 		).catch(() => {});
 	}
 
-	return json({ success: true });
+	return Response.json({ success: true });
 };

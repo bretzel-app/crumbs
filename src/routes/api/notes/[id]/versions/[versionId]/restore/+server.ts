@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
 import { db } from '$lib/server/db/index.js';
 import { getUserId, requireNoteAccess } from '$lib/server/api-utils.js';
@@ -25,5 +25,5 @@ export const POST: RequestHandler = async ({ params, ...event }) => {
 
 	if (!restored) throw error(404, 'Note not found');
 
-	return json(restored);
+	return Response.json(restored);
 };

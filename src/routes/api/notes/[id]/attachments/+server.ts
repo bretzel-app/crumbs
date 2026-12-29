@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
 import {
 	saveAttachment,
@@ -30,7 +30,7 @@ export const GET: RequestHandler = async ({ params, url, ...event }) => {
 	}
 
 	const list = await getAttachmentsByNote(db, params.id);
-	return json(list);
+	return Response.json(list);
 };
 
 export const POST: RequestHandler = async ({ params, request, ...event }) => {
@@ -57,7 +57,7 @@ export const POST: RequestHandler = async ({ params, request, ...event }) => {
 			userId,
 			thumbnail instanceof File ? thumbnail : null
 		);
-		return json(attachment, { status: 201 });
+		return Response.json(attachment, { status: 201 });
 	} catch (err) {
 		if (err instanceof UnsupportedImageError) throw error(400, err.message);
 		throw err;
@@ -77,7 +77,7 @@ export const PATCH: RequestHandler = async ({ params, url, request, ...event }) 
 	const updated = await updateAttachment(db, attachmentId, params.id, { featured: body.featured });
 	if (!updated) throw error(404, 'Attachment not found');
 
-	return json(updated);
+	return Response.json(updated);
 };
 
 export const DELETE: RequestHandler = async ({ params, url, ...event }) => {
@@ -88,5 +88,5 @@ export const DELETE: RequestHandler = async ({ params, url, ...event }) => {
 	if (!attachmentId) throw error(400, 'attachmentId required');
 
 	await deleteAttachment(db, attachmentId, params.id);
-	return json({ success: true });
+	return Response.json({ success: true });
 };

@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
 import { requireAdmin } from '$lib/server/api-utils.js';
 import { listUsers, createUser } from '$lib/server/auth.js';
@@ -6,7 +6,7 @@ import { isEmailConfigured, sendWelcomeEmail } from '$lib/server/email.js';
 
 export const GET: RequestHandler = async (event) => {
 	requireAdmin(event);
-	return json(listUsers());
+	return Response.json(listUsers());
 };
 
 export const POST: RequestHandler = async ({ request, ...event }) => {
@@ -29,5 +29,5 @@ export const POST: RequestHandler = async ({ request, ...event }) => {
 		sendWelcomeEmail(user.email, user.displayName, origin).catch(() => {});
 	}
 
-	return json(user, { status: 201 });
+	return Response.json(user, { status: 201 });
 };

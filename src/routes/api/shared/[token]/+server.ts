@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
 import { getSharedNote } from '$lib/server/shares-service.js';
 import { checkIpRateLimit } from '$lib/server/ip-rate-limit.js';
@@ -16,5 +16,5 @@ export const GET: RequestHandler = async ({ params, getClientAddress }) => {
 	}
 
 	const { noteId: _, ...publicData } = data;
-	return json(publicData);
+	return Response.json(publicData);
 };

@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
 import { getUserId } from '$lib/server/api-utils.js';
 import { changePassword } from '$lib/server/auth.js';
@@ -20,5 +20,5 @@ export const PUT: RequestHandler = async ({ request, ...event }) => {
 		throw error(401, 'Current password is incorrect');
 	}
 
-	return json({ success: true });
+	return Response.json({ success: true });
 };
