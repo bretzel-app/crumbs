@@ -1,14 +1,14 @@
 import type { RequestHandler } from './$types.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
-import { createMcpServer } from '$lib/server/mcp/server.js';
+import { createMcpServer } from '#lib/server/mcp/server.js';
 import {
 	addMcpSession,
 	findMcpSession,
 	removeMcpSession,
 	type McpSessionOwner
-} from '$lib/server/mcp/sessions.js';
-import { getUserId } from '$lib/server/api-utils.js';
+} from '#lib/server/mcp/sessions.js';
+import { getUserId } from '#lib/server/api-utils.js';
 
 function getCaller(event: { locals: App.Locals }): McpSessionOwner {
 	return { userId: getUserId(event), apiKeyId: event.locals.apiKey?.id ?? null };

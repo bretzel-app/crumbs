@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Collaborator } from '$lib/types/index.js';
+	import type { Collaborator } from '#lib/types/index.js';
 	import Users from 'lucide-svelte/icons/users';
 
 	interface Props {

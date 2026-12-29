@@ -1,11 +1,11 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
-import { verifyPassword, createSession } from '$lib/server/auth.js';
-import { checkRateLimit, recordLoginAttempt } from '$lib/server/rate-limit.js';
-import { db } from '$lib/server/db/index.js';
-import { users } from '$lib/server/db/schema.js';
+import { verifyPassword, createSession } from '#lib/server/auth.js';
+import { checkRateLimit, recordLoginAttempt } from '#lib/server/rate-limit.js';
+import { db } from '#lib/server/db/index.js';
+import { users } from '#lib/server/db/schema.js';
 import { eq } from 'drizzle-orm';
-import { isEmailConfigured, sendAccountLockedEmail } from '$lib/server/email.js';
+import { isEmailConfigured, sendAccountLockedEmail } from '#lib/server/email.js';
 
 export const POST: RequestHandler = async ({ request, cookies, getClientAddress }) => {
 	const ip = getClientAddress();

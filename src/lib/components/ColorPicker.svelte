@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { COLOR_OPTIONS, getNoteChip } from '$lib/utils/colors.js';
-	import { getIsDarkMode } from '$lib/utils/theme.svelte.js';
-	import type { NoteColor } from '$lib/types/index.js';
+	import { COLOR_OPTIONS, getNoteChip } from '#lib/utils/colors.js';
+	import { getIsDarkMode } from '#lib/utils/theme.svelte.js';
+	import type { NoteColor } from '#lib/types/index.js';
 
 	interface Props {
 		selected: NoteColor;

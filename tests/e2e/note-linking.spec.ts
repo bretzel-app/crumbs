@@ -6,7 +6,7 @@ test.describe('Note Linking', () => {
 		await createNote(page, 'Source Note', 'source content');
 
 		await page.getByTestId('new-note-btn').click();
-		await page.getByTestId('note-title-input').fill('Linker Note');
+		await page.getByTestId('note-title-input').fill('Chip Linker');
 		const editor = page.getByTestId('tiptap-editor').locator('.tiptap');
 		await editor.click();
 		await page.getByTestId('format-link').click();
@@ -16,13 +16,49 @@ test.describe('Note Linking', () => {
 		await expect(page.getByTestId('tiptap-editor').locator('[data-note-id]')).toBeVisible();
 		await page.getByTestId('tiptap-editor').locator('[data-note-id]').click();
 
-		await expect(page.getByTestId('note-title-input').first()).toHaveValue('Target Note');
+		await expect(page.getByTestId('note-title-input')).toHaveValue('Target Note');
+
+		// The editor used to close by itself 400ms after opening
+		await page.waitForTimeout(800);
+		await expect(page.getByTestId('note-title-input')).toHaveValue('Target Note');
+
+		// And the note that held the link was saved
+		await page.getByTestId('close-editor-btn').click();
+		await expect(page.getByTestId('note-editor-overlay')).toHaveCount(0);
+		await expect(noteCard(page, 'Chip Linker')).toBeVisible();
+	});
+
+	test('Scenario: Browser back from a linked note returns to the notes list', async ({ authenticatedPage: page }) => {
+		// Given a saved note that links to another one
+		await createNote(page, 'Back Target', '');
+		await page.getByTestId('new-note-btn').click();
+		await page.getByTestId('note-title-input').fill('Back Linker');
+		const editor = page.getByTestId('tiptap-editor').locator('.tiptap');
+		await editor.click();
+		await page.getByTestId('format-link').click();
+		await page.getByTestId('format-link-input').fill('Back Target');
+		await page.getByTestId('format-link-note-result').filter({ hasText: 'Back Target' }).click();
+		await page.getByTestId('close-editor-btn').click();
+		await expect(page.getByTestId('note-editor-overlay')).toHaveCount(0);
+
+		// Given the linked note was opened from it
+		await noteCard(page, 'Back Linker').click();
+		await editor.locator('[data-note-id]').click();
+		await expect(page.getByTestId('note-title-input')).toHaveValue('Back Target');
+
+		// When the user navigates back
+		await page.goBack();
+
+		// Then the editor is closed and the notes list is shown
+		await expect(page.getByTestId('note-editor-overlay')).toHaveCount(0);
+		await expect(noteCard(page, 'Back Linker')).toBeVisible();
+		expect(page.url()).not.toContain('#');
 	});
 
 	test('Scenario: Renaming a linked note updates the displayed link text', async ({ authenticatedPage: page }) => {
 		await createNote(page, 'Original Title', '');
 		await page.getByTestId('new-note-btn').click();
-		await page.getByTestId('note-title-input').fill('Linker Note');
+		await page.getByTestId('note-title-input').fill('Rename Linker');
 		const editor = page.getByTestId('tiptap-editor').locator('.tiptap');
 		await editor.click();
 		await page.getByTestId('format-link').click();
@@ -34,7 +70,7 @@ test.describe('Note Linking', () => {
 		await page.getByTestId('note-title-input').fill('Renamed Title');
 		await page.getByTestId('close-editor-btn').click();
 
-		await noteCard(page, 'Linker Note').click();
+		await noteCard(page, 'Rename Linker').click();
 		await expect(editor.getByText('Renamed Title')).toBeVisible();
 		await expect(editor.getByText('Original Title')).not.toBeVisible();
 	});
@@ -42,7 +78,7 @@ test.describe('Note Linking', () => {
 	test('Scenario: A link to a trashed note renders inert and does not navigate', async ({ authenticatedPage: page }) => {
 		await createNote(page, 'Doomed Note', '');
 		await page.getByTestId('new-note-btn').click();
-		await page.getByTestId('note-title-input').fill('Linker Note');
+		await page.getByTestId('note-title-input').fill('Trash Linker');
 		const editor = page.getByTestId('tiptap-editor').locator('.tiptap');
 		await editor.click();
 		await page.getByTestId('format-link').click();
@@ -55,10 +91,10 @@ test.describe('Note Linking', () => {
 		await page.getByTestId('trash-note-btn').click();
 		await expect(page.getByTestId('note-editor-overlay')).toHaveCount(0);
 
-		await noteCard(page, 'Linker Note').click();
+		await noteCard(page, 'Trash Linker').click();
 		await expect(editor.getByText('Note not found')).toBeVisible();
 		await editor.getByText('Note not found').click();
-		await expect(page.getByTestId('note-title-input').first()).toHaveValue('Linker Note');
+		await expect(page.getByTestId('note-title-input').first()).toHaveValue('Trash Linker');
 	});
 
 	test('Scenario: The linked-to note shows a Referenced by backlink', async ({ authenticatedPage: page }) => {

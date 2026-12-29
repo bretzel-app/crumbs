@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-// Mock $app/environment
-vi.mock('$app/environment', () => ({ browser: true }));
+// Mock $app/env
+vi.mock('$app/env', () => ({ browser: true }));
 
 describe('applyTheme', () => {
 	let applyTheme: (theme: 'system' | 'light' | 'dark') => void;
@@ -19,7 +19,7 @@ describe('applyTheme', () => {
 
 		// Reset module state
 		vi.resetModules();
-		const mod = await import('$lib/utils/theme.svelte.js');
+		const mod = await import('#lib/utils/theme.svelte.js');
 		applyTheme = mod.applyTheme;
 	});
 

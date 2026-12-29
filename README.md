@@ -69,7 +69,7 @@ environment:
 
 Auto-enabled when `SMTP_HOST` is set. Users can opt out in Settings > Preferences. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#email-notifications-optional) for details.
 
-### Manual (Node.js 22)
+### Manual (Node.js 22.17+)
 
 ```bash
 git clone https://github.com/bretzel-app/crumbs.git && cd crumbs
@@ -78,7 +78,7 @@ pnpm build
 DATABASE_URL=./data/crumbs.db ORIGIN=http://localhost:3000 BODY_SIZE_LIMIT=12M node build
 ```
 
-Use Node.js 22 (see `.nvmrc`). See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#manual-deployment-nodejs) for a production setup with systemd.
+Use Node.js 22, 22.17 or newer (see `.nvmrc`). See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#manual-deployment-nodejs) for a production setup with systemd.
 
 ### Development
 
@@ -114,7 +114,7 @@ See [docs/FEATURES.md](docs/FEATURES.md) for detailed feature documentation.
 
 | Layer | Technology |
 |-------|-----------|
-| Framework | SvelteKit 2 (Svelte 5 runes) |
+| Framework | SvelteKit 3 (Svelte 5 runes) |
 | Language | TypeScript (strict) |
 | UI | Tailwind CSS 4 |
 | Database | SQLite (better-sqlite3) + Drizzle ORM |

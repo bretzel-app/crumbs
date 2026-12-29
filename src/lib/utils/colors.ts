@@ -1,4 +1,4 @@
-import type { NoteColor } from '$lib/types/index.js';
+import type { NoteColor } from '#lib/types/index.js';
 
 export const NOTE_COLORS: Record<NoteColor, { bg: string; label: string }> = {
 	default: { bg: '#faf5eb', label: 'Default' },

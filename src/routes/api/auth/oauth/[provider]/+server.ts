@@ -1,8 +1,8 @@
 import { redirect, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
-import { createGoogleAuthUrl } from '$lib/server/oauth/google.js';
-import { createGithubAuthUrl } from '$lib/server/oauth/github.js';
-import { createOidcAuthUrl } from '$lib/server/oauth/oidc.js';
+import { createGoogleAuthUrl } from '#lib/server/oauth/google.js';
+import { createGithubAuthUrl } from '#lib/server/oauth/github.js';
+import { createOidcAuthUrl } from '#lib/server/oauth/oidc.js';
 
 export const GET: RequestHandler = async ({ params, cookies }) => {
 	const { provider } = params;
@@ -24,7 +24,7 @@ export const GET: RequestHandler = async ({ params, cookies }) => {
 			maxAge: 600
 		});
 
-		throw redirect(302, result.url.toString());
+		throw redirect(302, result.url.toString(), { external: true });
 	}
 
 	if (provider === 'github') {
@@ -38,7 +38,7 @@ export const GET: RequestHandler = async ({ params, cookies }) => {
 			maxAge: 600
 		});
 
-		throw redirect(302, result.url.toString());
+		throw redirect(302, result.url.toString(), { external: true });
 	}
 
 	if (provider === 'oidc') {
@@ -58,7 +58,7 @@ export const GET: RequestHandler = async ({ params, cookies }) => {
 			maxAge: 600
 		});
 
-		throw redirect(302, result.url.toString());
+		throw redirect(302, result.url.toString(), { external: true });
 	}
 
 	throw error(404, 'Unknown provider');

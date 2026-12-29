@@ -3,11 +3,11 @@
 	import Star from 'lucide-svelte/icons/star';
 	import RefreshCw from 'lucide-svelte/icons/refresh-cw';
 	import ImageLightbox from './ImageLightbox.svelte';
-	import type { Attachment } from '$lib/types/index.js';
-	import { optimizeImage } from '$lib/utils/image-optimize.js';
-	import { browser } from '$app/environment';
-	import { addPendingAttachment, type PendingAttachment } from '$lib/sync/idb.js';
-	import { showToast } from '$lib/stores/toast.js';
+	import type { Attachment } from '#lib/types/index.js';
+	import { optimizeImage } from '#lib/utils/image-optimize.js';
+	import { browser } from '$app/env';
+	import { addPendingAttachment, type PendingAttachment } from '#lib/sync/idb.js';
+	import { showToast } from '#lib/stores/toast.js';
 
 	interface Props {
 		noteId: string;

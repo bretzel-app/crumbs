@@ -1,15 +1,16 @@
 <script lang="ts">
-	import NoteGrid from '$lib/components/NoteGrid.svelte';
-	import NoteEditor from '$lib/components/NoteEditor.svelte';
-	import TagFilter from '$lib/components/TagFilter.svelte';
-	import { pinnedNotes, unpinnedNotes, selectedTag, currentFilter, notes, notesLoaded, loadNotes, updateSortOrders } from '$lib/stores/notes.js';
+	import NoteGrid from '#lib/components/NoteGrid.svelte';
+	import NoteEditor from '#lib/components/NoteEditor.svelte';
+	import TagFilter from '#lib/components/TagFilter.svelte';
+	import { pinnedNotes, unpinnedNotes, selectedTag, currentFilter, notes, notesLoaded, loadNotes, updateSortOrders } from '#lib/stores/notes.js';
 	import { onMount } from 'svelte';
-	import { replaceState } from '$app/navigation';
-	import type { Note, NoteFilter } from '$lib/types/index.js';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import type { Note, NoteFilter } from '#lib/types/index.js';
 	import Plus from 'lucide-svelte/icons/plus';
 	import SquareCheck from 'lucide-svelte/icons/square-check';
-	import { tooltip } from '$lib/utils/tooltip.js';
-	import { getNote as getIdbNote } from '$lib/sync/idb.js';
+	import { tooltip } from '#lib/utils/tooltip.js';
+	import { getNote as getIdbNote } from '#lib/sync/idb.js';
 
 	interface Props {
 		filter: NoteFilter;
@@ -29,19 +30,24 @@
 		loadNotes(filter);
 	});
 
-	// Use SvelteKit's replaceState (not the raw history API) so the router keeps
+	// Use SvelteKit's shallow routing (not the raw history API) so the router keeps
 	// ownership of the entry — NoteEditor's close-on-back relies on popstate being
-	// handled by SvelteKit.
-	function openEditor(note: Note) {
+	// handled by SvelteKit. The entry is updated before the editor mounts, because
+	// NoteEditor pushes its own on top. Its state is kept: when switching notes with the
+	// editor already open, dropping `noteEditorOpen` would close the editor.
+	async function openEditor(note: Note) {
+		await goto(`#${note.id}`, { shallow: true, replace: true, state: { ...page.state } });
+		// Following a link from a note being created replaces that editor, which saves on unmount
+		showNewNote = false;
+		newNoteChecklist = false;
 		editingNote = note;
-		replaceState(`#${note.id}`, {});
 	}
 
 	function closeEditor() {
 		editingNote = null;
 		showNewNote = false;
 		newNoteChecklist = false;
-		replaceState(location.pathname, {});
+		void goto(location.pathname, { shallow: true, replace: true });
 	}
 
 	// Reads from the local IndexedDB cache rather than fetching over the network —
@@ -158,10 +164,8 @@
 {#if editingNote}
 	<!-- Forces a full destroy+remount on note-switch (e.g. clicking a note-link
 	     while the editor is already open) instead of reusing the same instance
-	     with a new `note` prop — a persisting instance's own back-navigation
-	     effect misreads `openEditor`'s replaceState call as "browser back was
-	     pressed" and closes the editor, and its once-only local state never
-	     resyncs to the new note otherwise. -->
+	     with a new `note` prop — a persisting instance's once-only local state
+	     would never resync to the new note. -->
 	{#key editingNote.id}
 		<NoteEditor note={editingNote} onClose={closeEditor} onOpenNote={openNoteById} />
 	{/key}

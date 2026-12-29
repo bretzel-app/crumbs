@@ -1,8 +1,8 @@
 import { writable, derived } from 'svelte/store';
-import type { Note, NoteFilter, NoteCreate, NoteUpdate } from '$lib/types/index.js';
-import { addToSyncQueue, putNote, deleteNoteFromIdb, getAllNotes, clearNotes as clearIdbNotes } from '$lib/sync/idb.js';
-import { showToast } from '$lib/stores/toast.js';
-import { extractTags } from '$lib/utils/tags.js';
+import type { Note, NoteFilter, NoteCreate, NoteUpdate } from '#lib/types/index.js';
+import { addToSyncQueue, putNote, deleteNoteFromIdb, getAllNotes, clearNotes as clearIdbNotes } from '#lib/sync/idb.js';
+import { showToast } from '#lib/stores/toast.js';
+import { extractTags } from '#lib/utils/tags.js';
 
 export const notes = writable<Note[]>([]);
 export const currentFilter = writable<NoteFilter>('all');

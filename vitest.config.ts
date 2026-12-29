@@ -4,8 +4,7 @@ import path from 'path';
 export default defineConfig({
 	resolve: {
 		alias: {
-			$lib: path.resolve(__dirname, 'src/lib'),
-			'$app/environment': path.resolve(__dirname, 'src/lib/__mocks__/app-environment.ts')
+			'$app/env': path.resolve(import.meta.dirname, 'src/lib/__mocks__/app-env.ts')
 		}
 	},
 	test: {

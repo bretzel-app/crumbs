@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
-import { getSelectionOffsets, setCaretOffset, selectedLines } from '$lib/utils/caret.js';
+import { getSelectionOffsets, setCaretOffset, selectedLines } from '#lib/utils/caret.js';
 
 function row(html: string): HTMLElement {
 	const el = document.createElement('div');

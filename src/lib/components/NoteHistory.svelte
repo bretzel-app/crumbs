@@ -1,9 +1,9 @@
 <script lang="ts">
-	import type { NoteVersionSummary, NoteVersion } from '$lib/types/index.js';
+	import type { NoteVersionSummary, NoteVersion } from '#lib/types/index.js';
 	import X from 'lucide-svelte/icons/x';
 	import RotateCcw from 'lucide-svelte/icons/rotate-ccw';
 	import Clock from 'lucide-svelte/icons/clock';
-	import { showToast } from '$lib/stores/toast.js';
+	import { showToast } from '#lib/stores/toast.js';
 
 	interface Props {
 		noteId: string;

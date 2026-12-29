@@ -1,4 +1,4 @@
-import type { User } from '$lib/types/index.js';
+import type { User } from '#lib/types/index.js';
 
 /**
  * Whether an admin may set a new password for this account.

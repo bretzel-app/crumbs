@@ -211,7 +211,7 @@ moving between Docker and a manual install.
 
 ### Prerequisites
 
-- **Node.js 22**, the version the Docker image and CI use (pinned in `.nvmrc`). `better-sqlite3`
+- **Node.js 22.17 or newer 22.x**, the line the Docker image and CI use (pinned in `.nvmrc`). `better-sqlite3`
   ships prebuilt binaries only for supported Node versions. On others, `pnpm install` tries to
   compile it and fails unless `python3`, `make` and a C++ compiler are installed.
 - **pnpm**: `corepack enable` installs the version pinned in `package.json`.

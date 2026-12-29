@@ -9,7 +9,7 @@ Thanks for your interest in contributing! This guide will help you get started.
 git clone https://github.com/bretzel-app/crumbs.git
 cd crumbs
 
-# Install dependencies (use Node.js 22, see .nvmrc)
+# Install dependencies (use Node.js 22.17 or newer, see .nvmrc)
 pnpm install
 
 # Start the dev server

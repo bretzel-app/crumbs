@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { lookup } from 'node:dns/promises';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
-import type { NoteFilter } from '$lib/types/index.js';
+import type { NoteFilter } from '#lib/types/index.js';
 import {
 	listNotes,
 	getNote,

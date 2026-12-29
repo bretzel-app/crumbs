@@ -1,7 +1,7 @@
 import type { RequestHandler } from './$types.js';
-import { getUserId } from '$lib/server/api-utils.js';
-import { createShare, revokeShare } from '$lib/server/shares-service.js';
-import { db } from '$lib/server/db/index.js';
+import { getUserId } from '#lib/server/api-utils.js';
+import { createShare, revokeShare } from '#lib/server/shares-service.js';
+import { db } from '#lib/server/db/index.js';
 
 export const POST: RequestHandler = async ({ params, url, ...event }) => {
 	const userId = getUserId(event);

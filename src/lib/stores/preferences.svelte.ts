@@ -1,6 +1,6 @@
-import { browser } from '$app/environment';
-import { DEFAULT_PREFERENCES, BOOLEAN_PREF_KEYS } from '$lib/types/preferences.js';
-import type { UserPreferences } from '$lib/types/preferences.js';
+import { browser } from '$app/env';
+import { DEFAULT_PREFERENCES, BOOLEAN_PREF_KEYS } from '#lib/types/preferences.js';
+import type { UserPreferences } from '#lib/types/preferences.js';
 
 const STORAGE_KEY = 'crumbs-preferences';
 

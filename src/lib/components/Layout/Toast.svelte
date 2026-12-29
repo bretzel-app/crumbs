@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { toasts, dismiss } from '$lib/stores/toast.js';
+	import { toasts, dismiss } from '#lib/stores/toast.js';
 </script>
 
 <div class="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 flex-col gap-2">

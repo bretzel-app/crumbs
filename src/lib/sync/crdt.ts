@@ -1,4 +1,4 @@
-import type { Note } from '$lib/types/index.js';
+import type { Note } from '#lib/types/index.js';
 
 /** Fields that can be individually merged between local and remote notes */
 const MUTABLE_FIELDS = ['title', 'content', 'color', 'pinned', 'archived', 'trashed', 'checklistMode', 'sortOrder'] as const;

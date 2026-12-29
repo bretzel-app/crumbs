@@ -3,6 +3,10 @@
   "private": true,
   "version": "0.39.1",
   "type": "module",
+  "imports": {
+    "#lib": "./src/lib/index.js",
+    "#lib/*": "./src/lib/*"
+  },
   "packageManager": "pnpm@9.15.9",
   "license": "MIT",
   "author": "Bretzel (https://bretzel.app)",
@@ -35,7 +39,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",
-    "@sveltejs/adapter-node": "^5.5.8",
+    "@sveltejs/adapter-node": "^6.0.8",
     "@tiptap/core": "^3.31.0",
     "@tiptap/extension-code-block-lowlight": "^3.31.0",
     "@tiptap/extension-link": "^3.31.0",
@@ -70,29 +74,28 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
-    "@sveltejs/kit": "^2.70.4",
-    "@sveltejs/vite-plugin-svelte": "^6.2.4",
+    "@sveltejs/kit": "^3.6.0",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.3",
     "@types/better-sqlite3": "^7.6.13",
     "@types/nodemailer": "^8.0.1",
     "@types/sanitize-html": "^2.16.2",
     "@types/zxcvbn": "^4.4.5",
-    "@vite-pwa/sveltekit": "^1.1.0",
+    "@unplugin-pwa/core": "^0.0.10",
+    "@vite-pwa/sveltekit": "^2.0.6",
     "@vitest/coverage-v8": "^4.1.12",
     "drizzle-kit": "^0.31.10",
     "jsdom": "^29.1.1",
     "nyc": "^18.0.0",
-    "svelte": "^5.57.0",
-    "svelte-check": "^4.7.6",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.13",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.8",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.5",
     "vite-plugin-istanbul": "^9.0.1",
-    "vite-plugin-pwa": "^1.3.0",
     "vitest": "^4.1.12",
-    "workbox-window": "^7.4.1",
     "yaml": "^2.9.0"
   },
   "pnpm": {
@@ -104,9 +107,7 @@
     "overrides": {
       "serialize-javascript": "^7.1.3",
       "esbuild@<0.25.0": "0.25.12",
-      "cookie": ">=0.7.0 <1",
       "hono": "^4.13.26",
-      "devalue": "^5.9.3",
       "path-to-regexp@8": ">=8.4.0",
       "fast-uri": "^4.2.3",
       "postcss>nanoid": ">=3.3.18 <4",
@@ -114,7 +115,6 @@
       "ip-address": "^10.7.4",
       "source-map-js": "^1.2.2",
       "undici@7": "^7.30.1",
-      "brace-expansion@2": "^2.1.7",
       "brace-expansion@5": "^5.0.12",
       "@tailwindcss/typography>postcss-selector-parser": "^7.1.8",
       "glob@>=9 <14.0.6": "^14.0.6",
@@ -127,8 +127,7 @@
       "parse5@8": "^8.1.1",
       "qs@6": "^6.16.1",
       "semver@6": "^6.3.2",
-      "semver@7": "^7.8.6",
-      "terser@5": "^5.51.3"
+      "semver@7": "^7.8.6"
     }
   }
 }

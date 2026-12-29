@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { getNoteColor } from '$lib/utils/colors.js';
-	import { renderMarkdown } from '$lib/utils/markdown.js';
-	import { linkifyText } from '$lib/utils/checklist.js';
-	import type { NoteColor, PublicAttachment } from '$lib/types/index.js';
+	import { getNoteColor } from '#lib/utils/colors.js';
+	import { renderMarkdown } from '#lib/utils/markdown.js';
+	import { linkifyText } from '#lib/utils/checklist.js';
+	import type { NoteColor, PublicAttachment } from '#lib/types/index.js';
 
 	interface ChecklistItem {
 		text: string;

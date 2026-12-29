@@ -5,7 +5,7 @@ import { v4 as uuidv4 } from 'uuid';
 import type { Db } from './db/index.js';
 import { attachments } from './db/schema.js';
 import { eq, and, inArray } from 'drizzle-orm';
-import type { Attachment } from '$lib/types/index.js';
+import type { Attachment } from '#lib/types/index.js';
 
 const DATA_DIR = process.env.DATA_DIR || './data';
 const ATTACHMENTS_DIR = join(DATA_DIR, 'attachments');

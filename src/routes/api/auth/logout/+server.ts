@@ -1,6 +1,6 @@
 import type { RequestHandler } from './$types.js';
-import { deleteSession } from '$lib/server/auth.js';
-import { getProxyAuthConfig } from '$lib/server/proxy-auth.js';
+import { deleteSession } from '#lib/server/auth.js';
+import { getProxyAuthConfig } from '#lib/server/proxy-auth.js';
 
 export const POST: RequestHandler = async ({ cookies }) => {
 	const token = cookies.get('session');

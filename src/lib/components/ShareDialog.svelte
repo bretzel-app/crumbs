@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Collaborator } from '$lib/types/index.js';
+	import type { Collaborator } from '#lib/types/index.js';
 	import X from 'lucide-svelte/icons/x';
 	import UserMinus from 'lucide-svelte/icons/user-minus';
 	import Search from 'lucide-svelte/icons/search';
@@ -7,7 +7,7 @@
 	import Link from 'lucide-svelte/icons/link';
 	import Copy from 'lucide-svelte/icons/copy';
 	import Check from 'lucide-svelte/icons/check';
-	import { showToast } from '$lib/stores/toast.js';
+	import { showToast } from '#lib/stores/toast.js';
 	import { page } from '$app/state';
 
 	interface UserResult {

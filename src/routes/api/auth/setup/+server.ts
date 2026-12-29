@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
-import { setupUser, createSession, isSetupComplete } from '$lib/server/auth.js';
+import { setupUser, createSession, isSetupComplete } from '#lib/server/auth.js';
 
 export const POST: RequestHandler = async ({ request, cookies, getClientAddress }) => {
 	const alreadySetup = await isSetupComplete();

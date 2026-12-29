@@ -6,12 +6,12 @@ Crumbs by Bretzel — self-hostable note-taking app. Multi-user with password au
 
 ## Tech stack
 
-- **Framework**: SvelteKit with Svelte 5 (runes: `$state`, `$derived`, `$props`, `$effect`)
+- **Framework**: SvelteKit 3 with Svelte 5 (runes: `$state`, `$derived`, `$props`, `$effect`), configured in `vite.config.ts` (no `svelte.config.js`). Import from `src/lib` as `#lib/…` with the file extension
 - **Adapter**: `@sveltejs/adapter-node` (builds to `build/`, runs via `node build`)
 - **Styling**: Tailwind CSS v4 (via `@tailwindcss/vite`)
 - **Database**: SQLite via better-sqlite3 + Drizzle ORM (WAL mode, schema at `src/lib/server/db/schema.ts`)
 - **Auth**: Multi-user with password auth (Argon2) + OAuth (Google, GitHub, OIDC) + optional trusted reverse-proxy header (`src/lib/server/proxy-auth.ts`), role-based (admin/user), session cookies (30-day expiry)
-- **PWA**: `@vite-pwa/sveltekit` for service worker and offline caching
+- **PWA**: `@vite-pwa/sveltekit` for service worker and offline caching; its `withPwa()` wraps the `sveltekit()` plugin
 - **Package manager**: pnpm
 
 ## Design system: Retro Parchment

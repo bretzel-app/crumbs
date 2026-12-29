@@ -7,8 +7,8 @@ import {
 	NOTE_COLORS,
 	NOTE_COLORS_DARK,
 	NOTE_CHIPS_DARK
-} from '$lib/utils/colors.js';
-import type { NoteColor } from '$lib/types/index.js';
+} from '#lib/utils/colors.js';
+import type { NoteColor } from '#lib/types/index.js';
 
 describe('getNoteColor', () => {
 	it('returns light color when isDark is false', () => {

@@ -1,4 +1,4 @@
-// Mock for $app/environment used in Vitest unit tests
+// Mock for $app/env used in Vitest unit tests
 export const browser = true;
 export const dev = false;
 export const building = false;

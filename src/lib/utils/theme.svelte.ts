@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 const LIGHT_THEME_COLOR = '#f0e6d3';
 const DARK_THEME_COLOR = '#141312';

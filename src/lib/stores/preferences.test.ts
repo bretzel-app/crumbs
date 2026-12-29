@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DEFAULT_PREFERENCES, BOOLEAN_PREF_KEYS } from '$lib/types/preferences.js';
+import { DEFAULT_PREFERENCES, BOOLEAN_PREF_KEYS } from '#lib/types/preferences.js';
 
 describe('preferences defaults', () => {
 	it('should have correct default values', () => {

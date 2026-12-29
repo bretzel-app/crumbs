@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
-import { requireAdmin } from '$lib/server/api-utils.js';
-import { listUsers, createUser } from '$lib/server/auth.js';
-import { isEmailConfigured, sendWelcomeEmail } from '$lib/server/email.js';
+import { requireAdmin } from '#lib/server/api-utils.js';
+import { listUsers, createUser } from '#lib/server/auth.js';
+import { isEmailConfigured, sendWelcomeEmail } from '#lib/server/email.js';
 
 export const GET: RequestHandler = async (event) => {
 	requireAdmin(event);

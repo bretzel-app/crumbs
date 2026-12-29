@@ -2,8 +2,8 @@ import type { Db } from './db/index.js';
 import { notes, noteTags, tags, noteCollaborators, noteUserState } from './db/schema.js';
 import { eq, and, like, or, inArray, sql } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
-import { extractTags } from '$lib/utils/tags.js';
-import { extractNoteLinks } from '$lib/utils/note-links.js';
+import { extractTags } from '#lib/utils/tags.js';
+import { extractNoteLinks } from '#lib/utils/note-links.js';
 import { fetchTagsForNotes, syncNoteTags } from './tags.js';
 import { syncNoteLinks, fetchBacklinksForNote } from './note-links.js';
 import { fetchAttachmentsForNotes } from './attachments.js';
@@ -11,8 +11,8 @@ import { fetchCollaboratorsForNotes } from './collaborators.js';
 import { fetchSharesForNotes } from './shares-service.js';
 import { canAccessNote } from './api-utils.js';
 import { createSnapshot, getBaseContent } from './versions-service.js';
-import { mergeContentUpdate } from '$lib/utils/content-merge.js';
-import type { NoteFilter } from '$lib/types/index.js';
+import { mergeContentUpdate } from '#lib/utils/content-merge.js';
+import type { NoteFilter } from '#lib/types/index.js';
 
 interface NoteRow {
 	id: string;

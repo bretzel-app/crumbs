@@ -7,8 +7,8 @@ vi.hoisted(() => {
 });
 
 import { handle } from './hooks.server.js';
-import { generateApiKey, listApiKeys } from '$lib/server/api-keys.js';
-import { setupUser } from '$lib/server/auth.js';
+import { generateApiKey, listApiKeys } from '#lib/server/api-keys.js';
+import { setupUser } from '#lib/server/auth.js';
 
 let userId: number;
 

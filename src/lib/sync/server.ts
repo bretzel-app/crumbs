@@ -1,10 +1,10 @@
-import type { Db } from '$lib/server/db/index.js';
-import { notes, noteCollaborators, noteUserState, syncLog } from '$lib/server/db/schema.js';
+import type { Db } from '#lib/server/db/index.js';
+import { notes, noteCollaborators, noteUserState, syncLog } from '#lib/server/db/schema.js';
 import { eq, gt, and, sql } from 'drizzle-orm';
-import { extractTags } from '$lib/utils/tags.js';
-import { syncNoteTags } from '$lib/server/tags.js';
-import { createSnapshot, getBaseContent } from '$lib/server/versions-service.js';
-import { mergeContentUpdate } from '$lib/utils/content-merge.js';
+import { extractTags } from '#lib/utils/tags.js';
+import { syncNoteTags } from '#lib/server/tags.js';
+import { createSnapshot, getBaseContent } from '#lib/server/versions-service.js';
+import { mergeContentUpdate } from '#lib/utils/content-merge.js';
 import type { SyncQueueItem } from './idb.js';
 
 /**

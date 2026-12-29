@@ -3,9 +3,9 @@ import { sharedNotes, notes, attachments } from './db/schema.js';
 import { eq, and, inArray } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 import { requireNoteOwnership } from './api-utils.js';
-import type { NoteColor, SharedNoteData } from '$lib/types/index.js';
+import type { NoteColor, SharedNoteData } from '#lib/types/index.js';
 import { fetchTagsForNotes, getTagColors } from './tags.js';
-import { resolveNoteColor } from '$lib/utils/colors.js';
+import { resolveNoteColor } from '#lib/utils/colors.js';
 
 /**
  * Batch fetch share tokens for multiple notes.

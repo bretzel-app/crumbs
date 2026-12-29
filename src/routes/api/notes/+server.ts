@@ -1,8 +1,8 @@
 import type { RequestHandler } from './$types.js';
-import { db } from '$lib/server/db/index.js';
-import { getUserId } from '$lib/server/api-utils.js';
-import { listNotes, createNote } from '$lib/server/notes-service.js';
-import type { NoteFilter } from '$lib/types/index.js';
+import { db } from '#lib/server/db/index.js';
+import { getUserId } from '#lib/server/api-utils.js';
+import { listNotes, createNote } from '#lib/server/notes-service.js';
+import type { NoteFilter } from '#lib/types/index.js';
 
 export const GET: RequestHandler = async ({ url, ...event }) => {
 	const userId = getUserId(event);
