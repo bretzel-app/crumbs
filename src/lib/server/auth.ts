@@ -2,7 +2,7 @@ import { db, sqlite, type Db } from './db/index.js';
 import { users, sessions } from './db/schema.js';
 import { eq, ne, lt, and, sql } from 'drizzle-orm';
 import * as argon2 from 'argon2';
-import { randomBytes } from 'crypto';
+import { createHash, randomBytes } from 'crypto';
 import { closeMcpSessions } from './mcp/sessions.js';
 import type { User } from '#lib/types/index.js';
 
@@ -147,6 +147,7 @@ export async function cleanExpiredSessions(): Promise<void> {
 }
 
 export type SessionInfo = {
+	/** Names the session without being its token, see publicSessionId() */
 	id: string;
 	createdAt: Date | null;
 	userAgent: string | null;
@@ -156,6 +157,14 @@ export type SessionInfo = {
 	isCurrent: boolean;
 };
 
+/**
+ * A session's row id is its cookie value, so it must never leave the server: whoever reads it can
+ * sign in with it. Clients get this hash instead, which only works to revoke the session.
+ */
+function publicSessionId(token: string): string {
+	return createHash('sha256').update(token).digest('hex');
+}
+
 export function listUserSessions(userId: number, currentToken: string): SessionInfo[] {
 	return db
 		.select()
@@ -163,7 +172,7 @@ export function listUserSessions(userId: number, currentToken: string): SessionI
 		.where(eq(sessions.userId, userId))
 		.all()
 		.map((s) => ({
-			id: s.id,
+			id: publicSessionId(s.id),
 			createdAt: s.createdAt,
 			userAgent: s.userAgent,
 			ip: s.ip,
@@ -173,14 +182,16 @@ export function listUserSessions(userId: number, currentToken: string): SessionI
 		}));
 }
 
+/** `sessionId` is the id from listUserSessions(), not the session's token */
 export function revokeSession(userId: number, sessionId: string): boolean {
 	const session = db
-		.select()
+		.select({ token: sessions.id })
 		.from(sessions)
-		.where(and(eq(sessions.id, sessionId), eq(sessions.userId, userId)))
-		.get();
+		.where(eq(sessions.userId, userId))
+		.all()
+		.find(({ token }) => publicSessionId(token) === sessionId);
 	if (!session) return false;
-	db.delete(sessions).where(eq(sessions.id, sessionId)).run();
+	db.delete(sessions).where(eq(sessions.id, session.token)).run();
 	return true;
 }
 
