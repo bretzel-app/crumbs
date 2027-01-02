@@ -363,6 +363,7 @@ password)** if they should only ever sign in through the proxy.
 - OAuth state and code verifier are stored as httpOnly cookies (10-minute expiry)
 - Passwords are hashed with **Argon2** (never stored in plain text)
 - Sessions expire after **30 days**
+- The session list (`GET /api/auth/sessions`) identifies each session by a hash, never by its cookie value, so reading the list does not give access to a session
 - The `ORIGIN` environment variable must match your actual domain for CSRF protection. Requests signed in with the session cookie that change data without a JSON body must carry a matching `Origin` header, as browsers do; scripts should use an API key instead
 - Always use **HTTPS** in production (via reverse proxy)
 - Reverse proxy authentication trusts the proxy's identity header, so it is only safe when Crumbs is reachable exclusively through that proxy. See [Securing the setup](#securing-the-setup)
