@@ -1,18 +1,27 @@
+import { sql } from 'drizzle-orm';
 import { sqliteTable, text, integer, uniqueIndex, index } from 'drizzle-orm/sqlite-core';
 
-export const users = sqliteTable('users', {
-	id: integer('id').primaryKey({ autoIncrement: true }),
-	email: text('email').notNull().default(''),
-	displayName: text('display_name').notNull().default(''),
-	role: text('role', { enum: ['admin', 'user'] }).notNull().default('user'),
-	passwordHash: text('password_hash'),
-	passwordLoginEnabled: integer('password_login_enabled', { mode: 'boolean' })
-		.notNull()
-		.default(false),
-	authProvider: text('auth_provider').notNull().default('password'),
-	providerId: text('provider_id'),
-	createdAt: integer('created_at', { mode: 'timestamp' }).notNull()
-});
+export const users = sqliteTable(
+	'users',
+	{
+		id: integer('id').primaryKey({ autoIncrement: true }),
+		email: text('email').notNull().default(''),
+		displayName: text('display_name').notNull().default(''),
+		role: text('role', { enum: ['admin', 'user'] }).notNull().default('user'),
+		passwordHash: text('password_hash'),
+		passwordLoginEnabled: integer('password_login_enabled', { mode: 'boolean' })
+			.notNull()
+			.default(false),
+		authProvider: text('auth_provider').notNull().default('password'),
+		providerId: text('provider_id'),
+		createdAt: integer('created_at', { mode: 'timestamp' }).notNull()
+	},
+	(table) => [
+		uniqueIndex('users_email_unique')
+			.on(sql`lower(email)`)
+			.where(sql`email <> ''`)
+	]
+);
 
 export const sessions = sqliteTable('sessions', {
 	id: text('id').primaryKey(),

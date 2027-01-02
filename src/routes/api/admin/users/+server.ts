@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
 import { requireAdmin } from '#lib/server/api-utils.js';
-import { listUsers, createUser } from '#lib/server/auth.js';
+import { listUsers, createUser, EmailTakenError } from '#lib/server/auth.js';
 import { isEmailConfigured, sendWelcomeEmail } from '#lib/server/email.js';
 
 export const GET: RequestHandler = async (event) => {
@@ -21,7 +21,13 @@ export const POST: RequestHandler = async ({ request, ...event }) => {
 		throw error(400, 'Password must be at least 8 characters');
 	}
 
-	const user = await createUser(email, displayName || email.split('@')[0], password || null, role || 'user');
+	let user;
+	try {
+		user = await createUser(email, displayName || email.split('@')[0], password || null, role || 'user');
+	} catch (e) {
+		if (e instanceof EmailTakenError) throw error(409, e.message);
+		throw e;
+	}
 
 	// Send welcome email (fire-and-forget)
 	if (isEmailConfigured() && user.email) {
