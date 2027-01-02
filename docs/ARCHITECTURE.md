@@ -101,7 +101,7 @@ Code blocks are highlighted by one shared lowlight instance (`src/lib/utils/high
 See `src/lib/server/db/schema.ts` for the complete Drizzle schema.
 
 Key tables:
-- `users` - User accounts (password hash, `password_login_enabled`, OAuth provider link, role)
+- `users` - User accounts (password hash, `password_login_enabled`, OAuth provider link, role). Email addresses are unique ignoring case (`users_email_unique`)
 - `sessions` - Auth sessions (30-day TTL)
 - `notes` - Core note data with version tracking
 - `note_versions` - Snapshots for version history (browse and restore)

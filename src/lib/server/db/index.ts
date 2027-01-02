@@ -309,6 +309,27 @@ if (!userColumnsAfterPw.some((col) => col.name === 'password_login_enabled')) {
 	sqlite.exec(`UPDATE users SET password_login_enabled = 1 WHERE auth_provider = 'password';`);
 }
 
+// One account per email address, because sign-in finds accounts by it. Must come after the users
+// table is rebuilt above, which would drop the index. Databases from before this rule may hold
+// duplicates: say so and start anyway, rather than lock everyone out of an upgraded install.
+const sharedEmails = sqlite
+	.prepare(
+		`SELECT group_concat(id, ', ' ORDER BY id) AS ids FROM users
+		 WHERE email <> '' GROUP BY lower(email) HAVING count(*) > 1`
+	)
+	.all() as { ids: string }[];
+if (sharedEmails.length === 0) {
+	sqlite.exec(
+		`CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique ON users(lower(email)) WHERE email <> ''`
+	);
+} else {
+	for (const { ids } of sharedEmails) {
+		console.warn(
+			`[auth] Several accounts share one email address: user IDs ${ids}. Signing in with it can open the wrong account. Change or delete all but one, then restart Crumbs.`
+		);
+	}
+}
+
 // Re-enable foreign keys
 sqlite.pragma('foreign_keys = ON');
 

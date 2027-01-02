@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types.js';
 import { getUserId } from '#lib/server/api-utils.js';
-import { verifyPassword, deleteUser, deleteSession, getUser } from '#lib/server/auth.js';
+import { verifyOwnPassword, deleteUser, deleteSession, getUser } from '#lib/server/auth.js';
 import { isEmailConfigured, sendAccountDeletedEmail } from '#lib/server/email.js';
 import { requiresPasswordForAccountDeletion } from '#lib/utils/auth-methods.js';
 
@@ -16,7 +16,7 @@ export const DELETE: RequestHandler = async ({ request, cookies, ...event }) => 
 	// with their active SSO session even when password login was admin-enabled.
 	if (requiresPasswordForAccountDeletion(user)) {
 		if (!body.password) throw error(400, 'Password is required');
-		const verified = await verifyPassword(user.email, body.password);
+		const verified = await verifyOwnPassword(userId, body.password);
 		if (!verified) throw error(401, 'Invalid password');
 	}
 

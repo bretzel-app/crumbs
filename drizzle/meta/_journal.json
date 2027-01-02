@@ -57,6 +57,13 @@
       "when": 1798548514009,
       "tag": "0007_api_key_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798894392127,
+      "tag": "0008_unique_user_email",
+      "breakpoints": true
     }
   ]
 }

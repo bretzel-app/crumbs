@@ -1,6 +1,6 @@
 import { db, sqlite, type Db } from './db/index.js';
 import { users, sessions } from './db/schema.js';
-import { eq, lt, and } from 'drizzle-orm';
+import { eq, ne, lt, and, sql } from 'drizzle-orm';
 import * as argon2 from 'argon2';
 import { randomBytes } from 'crypto';
 import { closeMcpSessions } from './mcp/sessions.js';
@@ -196,6 +196,25 @@ export function revokeAllSessions(userId: number, exceptToken?: string): void {
 
 // --- User CRUD (admin operations) ---
 
+/** Sign-in finds accounts by email, so an address may belong to one account only */
+export class EmailTakenError extends Error {
+	constructor() {
+		super('This email is already used by another account');
+	}
+}
+
+/** Call right before the write, with no await in between, so nothing can claim the address first */
+function assertEmailFree(email: string, dbInstance: Db, exceptUserId?: number): void {
+	const sameEmail = sql`lower(${users.email}) = lower(${email})`;
+	const taken = dbInstance
+		.select({ id: users.id })
+		.from(users)
+		.where(exceptUserId === undefined ? sameEmail : and(sameEmail, ne(users.id, exceptUserId)))
+		.get();
+	if (taken) throw new EmailTakenError();
+}
+
+/** Throws EmailTakenError if the address is in use */
 export async function createUser(
 	email: string,
 	displayName: string,
@@ -204,6 +223,7 @@ export async function createUser(
 	dbInstance: Db = db
 ): Promise<User> {
 	const hash = password ? await argon2.hash(password) : null;
+	assertEmailFree(email, dbInstance);
 	const result = dbInstance
 		.insert(users)
 		.values({
@@ -284,16 +304,22 @@ export async function deleteUser(userId: number): Promise<void> {
 	closeMcpSessions({ userId });
 }
 
+/**
+ * Re-check a signed-in user's own password. Goes by id: looking the account up by email could
+ * test the password of someone else, without the login page's rate limit.
+ */
+export async function verifyOwnPassword(userId: number, password: string): Promise<boolean> {
+	const user = db.select().from(users).where(eq(users.id, userId)).get();
+	if (!user || !user.passwordHash || !user.passwordLoginEnabled) return false;
+	return argon2.verify(user.passwordHash, password);
+}
+
 export async function changePassword(
 	userId: number,
 	currentPassword: string,
 	newPassword: string
 ): Promise<boolean> {
-	const user = db.select().from(users).where(eq(users.id, userId)).get();
-	if (!user || !user.passwordHash || !user.passwordLoginEnabled) return false;
-
-	const valid = await argon2.verify(user.passwordHash, currentPassword);
-	if (!valid) return false;
+	if (!(await verifyOwnPassword(userId, currentPassword))) return false;
 
 	const hash = await argon2.hash(newPassword);
 	db.update(users).set({ passwordHash: hash }).where(eq(users.id, userId)).run();
@@ -359,10 +385,12 @@ export function findOrLinkOAuthUser(
 	return toUser({ ...byEmail, authProvider: provider, providerId });
 }
 
+/** Throws EmailTakenError, changing nothing, if the address belongs to another account */
 export function updateUserProfile(
 	userId: number,
 	data: { displayName?: string; email?: string }
 ): void {
+	if (data.email !== undefined) assertEmailFree(data.email, db, userId);
 	const updates: Record<string, string> = {};
 	if (data.displayName !== undefined) updates.displayName = data.displayName;
 	if (data.email !== undefined) updates.email = data.email;

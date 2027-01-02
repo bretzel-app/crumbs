@@ -12,6 +12,12 @@ On first launch, Crumbs presents a setup screen to create the initial admin acco
 - Sessions use httpOnly cookies with 30-day expiry
 - Admins can revoke the sessions of, and reset the password of, users other than themselves via **Settings > Users** — see [Admin password resets](#admin-password-resets)
 
+### One account per email address
+
+Sign-in finds accounts by email, so an address can belong to one account only, ignoring case. Creating a user with an address already in use, or changing your own to one, is refused with `409 Conflict`.
+
+Earlier versions (up to 0.40.0) did not check this. If accounts already share an address, Crumbs still starts, and logs a line starting with `[auth] Several accounts share one email address` that gives their user IDs. Until that is resolved, signing in with the address can open the wrong account. Change the address of all but one in **Settings > Profile**, or delete the extra accounts in **Settings > Users**, then restart Crumbs.
+
 ### Admin password resets
 
 An admin can reset the password of any user other than themselves. Crumbs generates the new password and shows it once in that user's row — copy it and pass it to the user out of band, because it is not stored anywhere and cannot be shown again once dismissed. If SMTP is configured Crumbs also tries to notify the user that their password was reset, but the attempt is best-effort: a delivery failure is logged on the server and never surfaced in the UI, so a successful reset is not evidence the user was told. The notification never contains the password.
@@ -366,6 +372,8 @@ password)** if they should only ever sign in through the proxy.
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | OAuth button doesn't appear | Provider env vars not set or missing a required variable | Check all required env vars are set and restart |
+| "This email is already used by another account" | The address belongs to another account, possibly in another case | Use a different address, or free it first. See [One account per email address](#one-account-per-email-address) |
+| Signing in opens another account, or the right password is refused, and the log says `Several accounts share one email address` | Accounts created or changed in 0.40.0 or earlier share an address | See [One account per email address](#one-account-per-email-address) |
 | "No account found" after OAuth | User doesn't exist in Crumbs | Create the user via Settings with matching email |
 | OIDC discovery fails | Issuer URL is wrong or unreachable | Verify `AUTH_OIDC_ISSUER` serves `/.well-known/openid-configuration` |
 | Redirect URI mismatch | Callback URL in provider doesn't match `ORIGIN` | Ensure `ORIGIN` matches your domain and the callback URL uses the same origin |
